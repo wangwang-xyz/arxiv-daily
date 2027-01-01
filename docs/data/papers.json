@@ -5,37 +5,44 @@
       {
         "enabled": true,
         "id": "slam",
-        "name": "SLAM"
+        "name": "SLAM",
+        "name_zh": "SLAM"
       },
       {
         "enabled": true,
         "id": "sfm",
-        "name": "SFM"
+        "name": "SFM",
+        "name_zh": "SFM"
       },
       {
         "enabled": true,
         "id": "visual-localization",
-        "name": "Visual Localization"
+        "name": "Visual Localization",
+        "name_zh": "视觉定位"
       },
       {
         "enabled": true,
         "id": "3d-gs",
-        "name": "3D GS"
+        "name": "3D GS",
+        "name_zh": "3D GS"
       },
       {
         "enabled": true,
         "id": "scene-completion",
-        "name": "Scene Completion"
+        "name": "Scene Completion",
+        "name_zh": "场景补全"
       },
       {
         "enabled": true,
         "id": "embodied-intelligence",
-        "name": "Embodied Intelligence"
+        "name": "Embodied Intelligence",
+        "name_zh": "具身智能"
       },
       {
         "enabled": true,
         "id": "robotics",
-        "name": "Robotics"
+        "name": "Robotics",
+        "name_zh": "机器人"
       }
     ],
     "updated_at": "2027-01-01T12:12:01Z"

@@ -1,86 +1,209 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="A compact archive of arXiv papers collected by topic.">
-    <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#10151c" media="(prefers-color-scheme: dark)">
-    <title>ArXiv Daily</title>
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" id="meta-description" content="按主题收录 arXiv 论文，支持中英文、关键词、日期范围和主题卡片筛选。">
+    <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0d131b" media="(prefers-color-scheme: dark)">
+    <title>ArXiv Daily · 论文归档</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./assets/style.css">
   </head>
   <body>
+    <a class="skip-link" href="#main" data-i18n="skipToContent">跳到主要内容</a>
+
     <header class="site-header">
-      <div class="container header-inner">
-        <div>
-          <p class="eyebrow">arXiv digest</p>
-          <h1>ArXiv Daily</h1>
-          <p class="subtitle">Papers collected automatically by topic, with the newest first.</p>
+      <div class="container">
+        <nav class="topbar" aria-label="站点导航" data-i18n-aria-label="siteNavLabel">
+          <a class="brand" href="./" aria-label="ArXiv Daily">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 48 48" focusable="false">
+                <circle cx="24" cy="24" r="19"></circle>
+                <path d="M15 31 24 12l9 19M18.5 25h11"></path>
+              </svg>
+            </span>
+            <span class="brand-text">
+              <strong>ArXiv Daily</strong>
+              <small data-i18n="brandTagline">论文日报</small>
+            </span>
+          </a>
+          <div class="topbar-actions">
+            <a class="top-link" href="#results" data-i18n="browseLink">浏览论文</a>
+            <a
+              class="top-link"
+              href="https://github.com/wangwang-xyz/arxiv-daily"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-i18n="sourceLink"
+            >GitHub 源码</a>
+            <div class="lang-switch" role="group" aria-label="界面语言" data-i18n-aria-label="languageLabel">
+              <button type="button" class="lang-button" data-lang="zh" aria-pressed="true">中文</button>
+              <button type="button" class="lang-button" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+          </div>
+        </nav>
+
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow" data-i18n="eyebrow">ARXIV 论文日报</p>
+            <h1 data-i18n="heroTitle">按主题追踪 arXiv 新论文</h1>
+            <p class="hero-subtitle" data-i18n="heroSubtitle">
+              自动收录、去重并归档。用主题卡片和日期范围，快速找到值得读的论文。
+            </p>
+          </div>
+          <div class="hero-stats" aria-label="归档统计" data-i18n-aria-label="statsLabel">
+            <div class="stat-card stat-card-date">
+              <span class="stat-label" data-i18n="statUpdated">数据更新</span>
+              <strong id="updated-at" class="stat-date">加载中…</strong>
+              <span class="stat-hint" data-i18n="statUpdatedHint">最近一次数据写入</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label" data-i18n="statPapers">收录论文</span>
+              <span class="stat-number">
+                <strong id="total-count">—</strong>
+                <span id="total-unit" class="stat-unit" data-i18n="statPaperUnit">篇</span>
+              </span>
+              <span class="stat-hint" data-i18n="statPapersHint">去重后的总量</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label" data-i18n="statTopics">覆盖主题</span>
+              <span class="stat-number">
+                <strong id="topic-count">—</strong>
+                <span id="topic-unit" class="stat-unit" data-i18n="statTopicUnit">个</span>
+              </span>
+              <span class="stat-hint" data-i18n="statTopicsHint">当前启用</span>
+            </div>
+          </div>
         </div>
-        <dl class="header-meta">
-          <div>
-            <dt>Data updated</dt>
-            <dd id="updated-at">Loading…</dd>
-          </div>
-          <div>
-            <dt>Archive</dt>
-            <dd id="total-count">—</dd>
-          </div>
-        </dl>
       </div>
     </header>
 
-    <main class="container">
-      <section class="controls" aria-label="Filter papers">
-        <div class="field field-search">
-          <label for="search">Search</label>
-          <input
-            id="search"
-            type="search"
-            placeholder="Title, author, abstract, or arXiv id"
-            autocomplete="off"
-            spellcheck="false"
-          >
+    <main id="main" class="container">
+      <section class="topic-section" aria-labelledby="topics-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker" data-i18n="topicKicker">主题导航</p>
+            <h2 id="topics-title" data-i18n="topicsTitle">从感兴趣的主题开始</h2>
+          </div>
+          <p class="section-note" data-i18n="topicsNote">点击卡片筛选，论文可同时属于多个主题。</p>
         </div>
-        <div class="field">
-          <label for="topic">Topic</label>
-          <select id="topic">
-            <option value="all">All topics</option>
-          </select>
-        </div>
-        <div class="field field-small">
-          <label for="page-size">Per page</label>
-          <select id="page-size">
-            <option value="20" selected>20</option>
-            <option value="50">50</option>
-            <option value="100">100</option>
-          </select>
-        </div>
+        <div
+          id="topic-cards"
+          class="topic-grid"
+          role="group"
+          aria-label="按主题筛选论文"
+          data-i18n-aria-label="topicFilterLabel"
+        ></div>
       </section>
 
-      <p id="results-count" class="results-count" aria-live="polite"></p>
-      <section id="papers" class="paper-list" aria-label="Papers" aria-live="polite"></section>
+      <section class="filter-panel" aria-labelledby="filters-title">
+        <div class="filter-heading">
+          <div>
+            <p class="section-kicker" data-i18n="filterKicker">聚焦检索</p>
+            <h2 id="filters-title" data-i18n="filtersTitle">筛选论文</h2>
+          </div>
+          <button type="button" id="reset-filters" class="text-button" data-i18n="resetAll" disabled>重置全部</button>
+        </div>
+        <div class="controls">
+          <div class="field field-search">
+            <label for="search" data-i18n="searchLabel">搜索</label>
+            <div class="input-wrap input-search">
+              <svg class="input-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20 20-3.6-3.6"></path>
+              </svg>
+              <input
+                id="search"
+                type="search"
+                placeholder="标题、作者、摘要或 arXiv ID"
+                data-i18n-placeholder="searchPlaceholder"
+                autocomplete="off"
+                spellcheck="false"
+              >
+            </div>
+          </div>
+          <div class="field">
+            <label for="date-from" data-i18n="dateFromLabel">开始日期</label>
+            <input id="date-from" type="date">
+          </div>
+          <div class="field">
+            <label for="date-to" data-i18n="dateToLabel">结束日期</label>
+            <input id="date-to" type="date">
+          </div>
+          <div class="field field-small">
+            <label for="page-size" data-i18n="pageSizeLabel">每页</label>
+            <select id="page-size">
+              <option value="20" selected>20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+        <p id="date-hint" class="field-hint"></p>
+        <p id="date-error" class="field-error" role="alert" hidden></p>
+      </section>
 
-      <nav class="pagination" aria-label="Pagination">
-        <button id="prev-page" type="button">Previous</button>
-        <span id="page-info" aria-live="polite"></span>
-        <button id="next-page" type="button">Next</button>
-      </nav>
+      <section id="results" class="results-section" aria-labelledby="results-title">
+        <div class="results-header">
+          <div>
+            <p class="section-kicker" data-i18n="resultsKicker">检索结果</p>
+            <h2 id="results-title" data-i18n="resultsTitle">论文列表</h2>
+          </div>
+          <p id="results-count" class="results-count" aria-live="polite"></p>
+        </div>
+        <div
+          id="active-filters"
+          class="active-filters"
+          aria-label="当前筛选"
+          data-i18n-aria-label="activeFiltersLabel"
+          hidden
+        ></div>
+        <div id="papers" class="paper-list" aria-live="polite"></div>
+        <nav
+          id="pagination"
+          class="pagination"
+          aria-label="论文分页"
+          data-i18n-aria-label="paginationLabel"
+          hidden
+        >
+          <button id="prev-page" type="button">
+            <span aria-hidden="true">←</span>
+            <span data-i18n="previousPage">上一页</span>
+          </button>
+          <div id="pagination-pages" class="pagination-pages"></div>
+          <button id="next-page" type="button">
+            <span data-i18n="nextPage">下一页</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <span id="page-info" class="page-info" aria-live="polite"></span>
+        </nav>
+      </section>
     </main>
 
     <footer class="site-footer">
       <div class="container footer-inner">
-        <p>Generated from structured arXiv metadata. No tracking, no external scripts.</p>
+        <div class="footer-brand">
+          <strong>ArXiv Daily</strong>
+          <p data-i18n="footerNote">由结构化 arXiv 元数据生成，无跟踪脚本、无外部依赖。</p>
+        </div>
         <p class="footer-links">
-          <a href="https://github.com/wangwang-xyz/arxiv-daily">Source</a>
-          <a href="https://github.com/wangwang-xyz/arxiv-daily/blob/main/topics.yaml">Topics</a>
-          <a href="https://github.com/wangwang-xyz/arxiv-daily/blob/main/USAGE.md">Usage</a>
+          <a href="https://github.com/wangwang-xyz/arxiv-daily" data-i18n="footerSource">源码</a>
+          <a
+            href="https://github.com/wangwang-xyz/arxiv-daily/blob/main/topics.yaml"
+            data-i18n="footerTopics"
+          >主题配置</a>
+          <a
+            href="https://github.com/wangwang-xyz/arxiv-daily/blob/main/USAGE.md"
+            data-i18n="footerUsage"
+          >使用说明</a>
         </p>
       </div>
     </footer>
 
     <noscript>
-      <p class="noscript">This archive needs JavaScript to filter and paginate papers.</p>
+      <p class="noscript">此归档需要 JavaScript 才能筛选和分页。This archive needs JavaScript to filter and paginate papers.</p>
     </noscript>
     <script src="./assets/app.js" defer></script>
   </body>

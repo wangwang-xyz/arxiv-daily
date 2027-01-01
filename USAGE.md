@@ -5,7 +5,7 @@ ArXiv Daily is split into four small parts:
 1. `topics.yaml` defines what to collect, with stable ids and `enabled` flags.
 2. `arxiv_daily` fetches arXiv metadata, merges it by arXiv id, and stores structured JSON.
 3. `README.md` shows only a compact recent slice, generated from that JSON.
-4. `docs/` is a static archive page with search, topic filtering, and pagination.
+4. `docs/` is a bilingual static archive page with search, topic cards, date filtering, and pagination.
 
 The repository starts with a clean data set. Papers are stored once, even when they match several topics.
 
@@ -32,14 +32,29 @@ python -m http.server 8000 --directory docs
 
 Then open `http://localhost:8000/`.
 
+## Archive page
+
+The page in `docs/` defaults to Chinese. The `中文 / EN` control switches all interface copy, including labels, empty states, pagination, and configured topic names. The choice is stored in `localStorage`; `?lang=en` or `?lang=zh` can override it for a link.
+
+Filtering combines the selected topic card, the search query, and the inclusive publication-date range with AND. The active filters appear as removable chips above the results. Filters are also reflected in the URL:
+
+- `?topic=robotics`
+- `?q=slam`
+- `?from=2026-12-01&to=2026-12-31`
+- `?page=2`
+- `?lang=en`
+
+The page uses only local files, has no external scripts, supports a dark color scheme, and renders numbers of pages after the 20/50/100 per-page selector.
+
 ## Managing topics
 
-`topics.yaml` contains a list under `topics`. Each entry has a stable `id`, a display `name`, an `enabled` flag, and at least one query field.
+`topics.yaml` contains a list under `topics`. Each entry has a stable `id`, a display `name`, an optional Chinese display name `name_zh`, an `enabled` flag, and at least one query field.
 
 ```yaml
 topics:
   - id: slam
     name: SLAM
+    name_zh: SLAM
     enabled: true
     any:
       - SLAM
@@ -53,6 +68,7 @@ Rules:
 
 - `id` is the stable key stored on papers. Do not reuse it for a different topic.
 - `name` is presentation only. Rename it freely; history stays attached to the id.
+- `name_zh` is optional. The default Chinese page uses it when present; the English page always uses `name`.
 - `enabled: false` stops fetching and removes the topic from the README. Existing papers remain available in the archive.
 - `any` matches any listed phrase.
 - `all` requires every listed phrase.
@@ -66,8 +82,8 @@ The CLI can make routine edits:
 ```powershell
 python -m arxiv_daily topics list
 python -m arxiv_daily topics validate
-python -m arxiv_daily topics add --id humanoid --name "Humanoid Robots" --any "humanoid robot" --any "legged locomotion" --category cs.RO
-python -m arxiv_daily topics rename humanoid "Humanoid"
+python -m arxiv_daily topics add --id humanoid --name "Humanoid Robots" --name-zh "人形机器人" --any "humanoid robot" --any "legged locomotion" --category cs.RO
+python -m arxiv_daily topics rename humanoid "Humanoid" --name-zh "人形机器人"
 python -m arxiv_daily topics disable humanoid
 python -m arxiv_daily topics enable humanoid
 ```
@@ -112,7 +128,7 @@ The static site lives in `docs/`. GitHub Pages can publish from the `main` branc
 
 - `meta.schema_version`
 - `meta.updated_at`: last time a paper was added or changed
-- `meta.topics`: display names and enabled flags used by the archive filter
+- `meta.topics`: display names, optional `name_zh`, and enabled flags used by the archive filter and topic cards
 - `papers`: a list sorted by `published` date, then arXiv id
 
 Each paper stores its arXiv id, title, authors, abstract, published/updated dates, categories, arXiv links, optional code link, topic ids, and the first time it was added. A paper's `topics` list is the union of matching topic ids.

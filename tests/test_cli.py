@@ -53,6 +53,8 @@ def test_topics_cli_adds_and_disables(tmp_path: Path, capsys) -> None:
             "two",
             "--name",
             "Two",
+            "--name-zh",
+            "第二",
             "--any",
             "Beta",
         ]
@@ -60,6 +62,7 @@ def test_topics_cli_adds_and_disables(tmp_path: Path, capsys) -> None:
     topics = load_topics(load_settings(config).topics_path)
     assert [topic.id for topic in topics] == ["one", "two"]
     assert topics[1].enabled is True
+    assert topics[1].name_zh == "第二"
 
     assert main(["--config", str(config), "topics", "disable", "two"]) == 0
     topics = load_topics(load_settings(config).topics_path)

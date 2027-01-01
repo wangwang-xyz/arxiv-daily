@@ -81,7 +81,10 @@ def topic_catalog(topics: Iterable[Topic], papers: Iterable[Paper]) -> list[dict
     seen: set[str] = set()
     for topic in topics:
         seen.add(topic.id)
-        catalog.append({"id": topic.id, "name": topic.name, "enabled": topic.enabled})
+        entry = {"id": topic.id, "name": topic.name, "enabled": topic.enabled}
+        if topic.name_zh:
+            entry["name_zh"] = topic.name_zh
+        catalog.append(entry)
     extra = {
         topic_id
         for paper in papers

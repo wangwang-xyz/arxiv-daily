@@ -77,7 +77,7 @@ def test_merge_is_idempotent() -> None:
 
 def test_make_store_and_catalog() -> None:
     topics = [
-        Topic(id="slam", name="SLAM", any=["SLAM"]),
+        Topic(id="slam", name="SLAM", name_zh="同时定位与建图", any=["SLAM"]),
         Topic(id="old", name="Old", enabled=False, any=["old"]),
     ]
     papers = [
@@ -86,7 +86,12 @@ def test_make_store_and_catalog() -> None:
     ]
     catalog = topic_catalog(topics, papers)
     assert catalog == [
-        {"id": "slam", "name": "SLAM", "enabled": True},
+        {
+            "id": "slam",
+            "name": "SLAM",
+            "name_zh": "同时定位与建图",
+            "enabled": True,
+        },
         {"id": "old", "name": "Old", "enabled": False},
         {"id": "legacy-topic", "name": "legacy-topic", "enabled": False},
     ]

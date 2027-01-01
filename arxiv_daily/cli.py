@@ -148,7 +148,10 @@ def handle_topics_list(args: argparse.Namespace) -> int:
     print(f"{len(topics)} topics ({enabled} enabled)")
     for topic in topics:
         state = "enabled" if topic.enabled else "disabled"
-        print(f"  {topic.id:<24} {state:<8} {topic.name}")
+        label = topic.name
+        if topic.name_zh:
+            label += f" / {topic.name_zh}"
+        print(f"  {topic.id:<24} {state:<8} {label}")
     return 0
 
 
@@ -172,6 +175,7 @@ def handle_topics_add(args: argparse.Namespace) -> int:
         topics,
         topic_id=args.id,
         name=args.name,
+        name_zh=args.name_zh,
         any_terms=args.any_terms,
         all_terms=args.all_terms,
         exclude_terms=args.exclude_terms,
@@ -185,7 +189,7 @@ def handle_topics_add(args: argparse.Namespace) -> int:
 
 def handle_topics_rename(args: argparse.Namespace) -> int:
     settings, topics = _load_for_edit(args)
-    rename_topic(topics, args.id, args.name)
+    rename_topic(topics, args.id, args.name, name_zh=args.name_zh)
     save_topics(settings.topics_path, topics)
     print(f"Renamed topic {args.id!r} to {args.name!r}")
     return 0
@@ -251,6 +255,7 @@ def build_parser() -> argparse.ArgumentParser:
     add_parser = topic_subparsers.add_parser("add", help="Add a topic")
     add_parser.add_argument("--id", required=True, help="Stable lowercase id")
     add_parser.add_argument("--name", required=True, help="Display name")
+    add_parser.add_argument("--name-zh", help="Optional Chinese display name")
     add_parser.add_argument(
         "--any", dest="any_terms", action="append", default=[], help="Any phrase to match"
     )
@@ -283,6 +288,9 @@ def build_parser() -> argparse.ArgumentParser:
     rename_parser = topic_subparsers.add_parser("rename", help="Rename a topic")
     rename_parser.add_argument("id", help="Stable topic id")
     rename_parser.add_argument("name", help="New display name")
+    rename_parser.add_argument(
+        "--name-zh", help="Optional Chinese display name; pass an empty string to clear"
+    )
     rename_parser.set_defaults(handler=handle_topics_rename)
 
     enable_parser = topic_subparsers.add_parser("enable", help="Enable a topic")

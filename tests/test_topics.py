@@ -27,6 +27,7 @@ def test_load_topics_defaults_and_query(tmp_path: Path) -> None:
 topics:
   - id: vision
     name: Vision
+    name_zh: 视觉
     any:
       - Visual Odometry
       - SLAM
@@ -39,12 +40,14 @@ topics:
       - cs.CV
   - id: paused
     name: Paused
+    name_zh: 暂停
     enabled: false
     any: [NeRF]
 """,
     )
     topics = load_topics(path)
     assert [topic.id for topic in topics] == ["vision", "paused"]
+    assert topics[0].name_zh == "视觉"
     assert topics[0].enabled is True
     assert topics[1].enabled is False
     assert build_query(topics[0]) == (
@@ -107,13 +110,21 @@ def test_double_quotes_in_terms_are_rejected() -> None:
 def test_add_rename_toggle_and_roundtrip(tmp_path: Path) -> None:
     path = tmp_path / "topics.yaml"
     topics = [Topic(id="one", name="One", any=["Alpha"])]
-    add_topic(topics, topic_id="two", name="Two", any_terms=["Beta"], enabled=False)
-    rename_topic(topics, "two", "Second")
+    add_topic(
+        topics,
+        topic_id="two",
+        name="Two",
+        name_zh="第二",
+        any_terms=["Beta"],
+        enabled=False,
+    )
+    rename_topic(topics, "two", "Second", name_zh="第三")
     set_topic_enabled(topics, "two", True)
     save_topics(path, topics)
     loaded = load_topics(path)
     assert [topic.id for topic in loaded] == ["one", "two"]
     assert loaded[1].name == "Second"
+    assert loaded[1].name_zh == "第三"
     assert loaded[1].enabled is True
     assert loaded[1].any == ["Beta"]
 

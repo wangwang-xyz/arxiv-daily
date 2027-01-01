@@ -13,7 +13,16 @@ from .config import ConfigError
 
 TOPIC_ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 CATEGORY_RE = re.compile(r"^[a-z][a-z-]*\.[A-Za-z][A-Za-z-]*$")
-ALLOWED_FIELDS = {"id", "name", "enabled", "any", "all", "exclude", "categories"}
+ALLOWED_FIELDS = {
+    "id",
+    "name",
+    "name_zh",
+    "enabled",
+    "any",
+    "all",
+    "exclude",
+    "categories",
+}
 
 
 def _terms(value: Any, field_name: str) -> list[str]:
@@ -54,6 +63,7 @@ def _categories(value: Any) -> list[str]:
 class Topic:
     id: str
     name: str
+    name_zh: str | None = None
     enabled: bool = True
     any: list[str] = field(default_factory=list)
     all: list[str] = field(default_factory=list)
@@ -66,6 +76,8 @@ class Topic:
             "name": self.name,
             "enabled": self.enabled,
         }
+        if self.name_zh:
+            data["name_zh"] = self.name_zh
         for key in ("any", "all", "exclude", "categories"):
             value = getattr(self, key)
             if value:
@@ -80,6 +92,10 @@ def _validate_topic(topic: Topic) -> Topic:
         )
     if not isinstance(topic.name, str) or not topic.name.strip():
         raise ConfigError(f"Topic {topic.id!r} must have a non-empty name")
+    if topic.name_zh is not None:
+        if not isinstance(topic.name_zh, str):
+            raise ConfigError(f"Topic {topic.id!r}: name_zh must be a string")
+        topic.name_zh = topic.name_zh.strip() or None
     if not isinstance(topic.enabled, bool):
         raise ConfigError(f"Topic {topic.id!r}: enabled must be true or false")
     if not (topic.any or topic.all or topic.categories):
@@ -137,6 +153,7 @@ def load_topics(path: str | Path) -> list[Topic]:
             Topic(
                 id=entry["id"].strip() if isinstance(entry["id"], str) else entry["id"],
                 name=entry["name"].strip() if isinstance(entry["name"], str) else entry["name"],
+                name_zh=entry.get("name_zh"),
                 enabled=enabled,
                 any=_terms(entry.get("any"), f"{entry.get('id')}.any"),
                 all=_terms(entry.get("all"), f"{entry.get('id')}.all"),
@@ -196,6 +213,7 @@ def add_topic(
     *,
     topic_id: str,
     name: str,
+    name_zh: str | None = None,
     any_terms: Iterable[str] = (),
     all_terms: Iterable[str] = (),
     exclude_terms: Iterable[str] = (),
@@ -207,6 +225,7 @@ def add_topic(
     topic = Topic(
         id=topic_id.strip(),
         name=name.strip(),
+        name_zh=name_zh,
         enabled=enabled,
         any=_terms(list(any_terms), f"{topic_id}.any"),
         all=_terms(list(all_terms), f"{topic_id}.all"),
@@ -225,11 +244,19 @@ def find_topic(topics: list[Topic], topic_id: str) -> Topic:
     raise ConfigError(f"Unknown topic id: {topic_id!r}")
 
 
-def rename_topic(topics: list[Topic], topic_id: str, name: str) -> Topic:
+def rename_topic(
+    topics: list[Topic],
+    topic_id: str,
+    name: str,
+    *,
+    name_zh: str | None = None,
+) -> Topic:
     topic = find_topic(topics, topic_id)
     if not name.strip():
         raise ConfigError("Topic name must not be empty")
     topic.name = name.strip()
+    if name_zh is not None:
+        topic.name_zh = name_zh.strip() or None
     return topic
 
 

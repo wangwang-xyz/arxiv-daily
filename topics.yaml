@@ -1,6 +1,7 @@
 topics:
   - id: slam
     name: SLAM
+    name_zh: SLAM
     enabled: true
     any:
       - SLAM
@@ -8,6 +9,7 @@ topics:
 
   - id: sfm
     name: SFM
+    name_zh: SFM
     enabled: true
     any:
       - SFM
@@ -15,6 +17,7 @@ topics:
 
   - id: visual-localization
     name: Visual Localization
+    name_zh: 视觉定位
     enabled: true
     any:
       - Visual Localization
@@ -26,12 +29,14 @@ topics:
 
   - id: 3d-gs
     name: 3D GS
+    name_zh: 3D GS
     enabled: true
     any:
       - 3D GS
 
   - id: scene-completion
     name: Scene Completion
+    name_zh: 场景补全
     enabled: true
     any:
       - scene reconstruction
@@ -44,6 +49,7 @@ topics:
 
   - id: embodied-intelligence
     name: Embodied Intelligence
+    name_zh: 具身智能
     enabled: true
     any:
       - Vision-Language-Action
@@ -56,6 +62,7 @@ topics:
 
   - id: robotics
     name: Robotics
+    name_zh: 机器人
     enabled: true
     any:
       - Robot

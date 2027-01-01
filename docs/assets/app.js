@@ -99,6 +99,7 @@
       footerSource: "源码",
       footerTopics: "主题配置",
       footerUsage: "使用说明",
+      backToTop: "返回顶部",
     },
     en: {
       pageTitle: "ArXiv Daily · Paper Archive",
@@ -192,6 +193,7 @@
       footerSource: "Source",
       footerTopics: "Topics",
       footerUsage: "Usage",
+      backToTop: "Back to top",
     },
   };
 
@@ -245,6 +247,7 @@
     pageInfo: document.getElementById("page-info"),
     resultsSection: document.getElementById("results"),
     footerUsage: document.getElementById("footer-usage-link"),
+    backToTop: document.getElementById("back-to-top"),
     langButtons: Array.from(document.querySelectorAll(".lang-switch button")),
   };
 
@@ -323,6 +326,10 @@
     document.querySelectorAll("[data-i18n-aria-label]").forEach((node) => {
       const value = t(node.dataset.i18nAriaLabel);
       if (typeof value === "string") node.setAttribute("aria-label", value);
+    });
+    document.querySelectorAll("[data-i18n-title]").forEach((node) => {
+      const value = t(node.dataset.i18nTitle);
+      if (typeof value === "string") node.setAttribute("title", value);
     });
     elements.langButtons.forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.lang === state.lang));
@@ -1044,6 +1051,33 @@
     });
   }
 
+  const BACK_TO_TOP_THRESHOLD = 360;
+  let backToTopFrame = 0;
+
+  function updateBackToTop() {
+    if (!elements.backToTop) return;
+    elements.backToTop.hidden = window.scrollY <= BACK_TO_TOP_THRESHOLD;
+  }
+
+  function handleScroll() {
+    if (backToTopFrame) return;
+    backToTopFrame = window.requestAnimationFrame(() => {
+      backToTopFrame = 0;
+      updateBackToTop();
+    });
+  }
+
+  function scrollToTop() {
+    window.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+    const brand = document.querySelector(".brand");
+    if (brand && typeof brand.focus === "function") {
+      brand.focus({ preventScroll: true });
+    }
+  }
+
   function goToPage(page) {
     const totalPages = Math.max(1, Math.ceil(state.filtered.length / state.pageSize));
     const target = Math.min(Math.max(1, page), totalPages);
@@ -1179,6 +1213,13 @@
     setMorePanelExpanded(false);
     elements.topicMoreToggle.focus();
   });
+
+  if (elements.backToTop) {
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
+    elements.backToTop.addEventListener("click", scrollToTop);
+    updateBackToTop();
+  }
 
   readInitialState();
   applyLanguage();

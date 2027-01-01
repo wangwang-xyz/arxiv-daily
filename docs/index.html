@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0d131b" media="(prefers-color-scheme: dark)">
     <title>ArXiv Daily · 论文归档</title>
     <link rel="icon" href="./favicon.svg?v=2" type="image/svg+xml">
-    <link rel="stylesheet" href="./assets/style.css?v=5">
+    <link rel="stylesheet" href="./assets/style.css?v=6">
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="skipToContent">跳到主要内容</a>
@@ -240,9 +240,24 @@
       </div>
     </footer>
 
+    <button
+      id="back-to-top"
+      class="back-to-top"
+      type="button"
+      aria-label="返回顶部"
+      data-i18n-aria-label="backToTop"
+      title="返回顶部"
+      data-i18n-title="backToTop"
+      hidden
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"></path>
+      </svg>
+    </button>
+
     <noscript>
       <p class="noscript">此归档需要 JavaScript 才能筛选和分页。This archive needs JavaScript to filter and paginate papers.</p>
     </noscript>
-    <script src="./assets/app.js?v=5" defer></script>
+    <script src="./assets/app.js?v=6" defer></script>
   </body>
 </html>

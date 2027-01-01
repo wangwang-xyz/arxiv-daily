@@ -51,6 +51,8 @@ The filter panel also provides Today / 3 days / 7 days / 1 month quick-range but
 
 The page uses only local files, has no external scripts, supports a dark color scheme, and renders numbers of pages after the 20/50/100 per-page selector.
 
+After scrolling down more than 360px, a floating back-to-top button appears at the bottom right; clicking it smoothly returns the page to the top, and it supports keyboard focus and Enter.
+
 ## Managing topics
 
 `topics.yaml` contains a list under `topics`. Each entry has a stable `id`, a display `name`, an optional Chinese display name `name_zh`, an `enabled` flag, and at least one query field.

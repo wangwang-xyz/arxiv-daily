@@ -33,21 +33,21 @@ def test_readme_only_shows_enabled_topics_and_recent_rows(tmp_path: Path) -> Non
     assert "## Old Topic" not in readme
     assert "A \\| B \\*test\\* &amp; More" in readme
     assert "A, B, C 等" in readme
-    assert "| 发表日期 | 标题 | 作者 | 链接 |" in readme
+    assert "| 发表日期 | 标题 | 作者 | 链&#8288;接 |" in readme
     assert (
         "| 2027-01-04 | A \\| B \\*test\\* &amp; More | A, B, C 等 | "
-        "[论文](https://arxiv.org/abs/2501.00004)<br>"
-        "[代码](https://github.com/acme/project) |"
+        "[论&#8288;文](https://arxiv.org/abs/2501.00004)<br>"
+        "[代&#8288;码](https://github.com/acme/project) |"
     ) in readme
     assert (
         "| 2027-01-03 | A paper | Ada Lovelace | "
-        "[论文](https://arxiv.org/abs/2501.00003) |"
+        "[论&#8288;文](https://arxiv.org/abs/2501.00003) |"
     ) in readme
     assert (
         "[A \\| B \\*test\\* &amp; More](https://arxiv.org/abs/2501.00004)"
         not in readme
     )
-    assert "[代码](https://github.com/acme/project)" in readme
+    assert "[代&#8288;码](https://github.com/acme/project)" in readme
     assert "2027-01-04" in readme
     assert "2027-01-03" in readme
     assert "| 2027-01-02 |" not in readme

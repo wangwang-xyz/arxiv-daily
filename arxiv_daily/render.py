@@ -22,9 +22,10 @@ README_I18N = {
         "no_active": "没有启用主题。请在 `topics.yaml` 中将某个主题的 `enabled` 设为 `true`。",
         "topic_count": "_{count} 篇论文_ · [查看全部]({url})",
         "no_papers": "_该主题尚未收录论文。_",
-        "table_header": "| 发表日期 | 标题 | 作者 | 链接 |",
+        "table_header": "| 发表日期 | 标题 | 作者 | {links} |",
         "paper": "论文",
         "code": "代码",
+        "links": "链接",
         "authors_unknown": "未知",
         "et_al": " 等",
         "not_collected": "尚未收录",
@@ -45,9 +46,10 @@ README_I18N = {
         "no_active": "No active topics. Set `enabled: true` on a topic in `topics.yaml`.",
         "topic_count": "_{count} papers_ · [View all]({url})",
         "no_papers": "_No papers collected for this topic yet._",
-        "table_header": "| Published | Title | Authors | Links |",
+        "table_header": "| Published | Title | Authors | {links} |",
         "paper": "Paper",
         "code": "Code",
+        "links": "Links",
         "authors_unknown": "Unknown",
         "et_al": " et al.",
         "not_collected": "Not yet collected",
@@ -60,6 +62,15 @@ README_I18N = {
         "credits": "Clean rewrite inspired by [cv-arxiv-daily](https://github.com/Vincentqyw/cv-arxiv-daily), Apache-2.0.",
     },
 }
+
+WORD_JOINER = "&#8288;"
+
+
+def _no_wrap_label(value: str) -> str:
+    """Keep CJK link labels together in narrow GitHub Markdown table cells."""
+    if any("\u4e00" <= character <= "\u9fff" for character in value):
+        return WORD_JOINER.join(value)
+    return value
 
 
 def _md_text(value: str) -> str:
@@ -99,9 +110,9 @@ def _paper_rows(
         title = _md_text(paper.title)
         links: list[str] = []
         if paper.abs_url:
-            links.append(f"[{i18n['paper']}]({paper.abs_url})")
+            links.append(f"[{_no_wrap_label(i18n['paper'])}]({paper.abs_url})")
         if paper.code_url:
-            links.append(f"[{i18n['code']}]({paper.code_url})")
+            links.append(f"[{_no_wrap_label(i18n['code'])}]({paper.code_url})")
         link_cell = "<br>".join(links) if links else "—"
         rows.append(
             f"| {paper.published} | {title} | {_authors(paper.authors, i18n)} | {link_cell} |"
@@ -183,7 +194,9 @@ def render_readme(
             continue
         lines.extend(
             [
-                i18n["table_header"],
+                i18n["table_header"].format(
+                    links=_no_wrap_label(i18n["links"])
+                ),
                 "| --- | --- | --- | --- |",
                 *_paper_rows(topic_papers, settings.readme_limit, i18n),
                 "",

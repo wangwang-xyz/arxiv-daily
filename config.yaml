@@ -1,6 +1,7 @@
 site:
   title: "ArXiv Daily"
   description: "Automatically collect and showcase arXiv papers by topic."
+  description_zh: "按主题自动收集、归档并展示 arXiv 论文。"
   url: "https://wangwang-xyz.github.io/arxiv-daily/"
   repository: "https://github.com/wangwang-xyz/arxiv-daily"
   timezone: "Asia/Shanghai"

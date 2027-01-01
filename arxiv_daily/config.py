@@ -40,6 +40,7 @@ class Settings:
     root: Path
     title: str
     description: str
+    description_zh: str
     url: str
     repository_url: str
     timezone: str
@@ -115,6 +116,13 @@ def load_settings(path: str | Path = "config.yaml") -> Settings:
         description=_text(
             site.get("description", "Automatically collect and showcase arXiv papers."),
             "site.description",
+        ),
+        description_zh=_text(
+            site.get(
+                "description_zh",
+                "按主题自动收集、归档并展示 arXiv 论文。",
+            ),
+            "site.description_zh",
         ),
         url=url.rstrip("/") + "/",
         repository_url=repository.rstrip("/"),

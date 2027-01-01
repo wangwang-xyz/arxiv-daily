@@ -1,4 +1,4 @@
-"""Render the compact README from the canonical store."""
+"""Render the compact bilingual README files from the canonical store."""
 
 from __future__ import annotations
 
@@ -9,8 +9,49 @@ from zoneinfo import ZoneInfo
 
 from .config import Settings
 from .models import Paper
-from .storage import store_papers
+from .storage import store_papers, write_if_changed
 from .topics import Topic
+
+README_I18N = {
+    "zh": {
+        "language_switch": "**简体中文** | [English](README.en.md)",
+        "data_updated": "**数据更新：** {updated_at}",
+        "archive": "**归档：** [浏览全部 {count} 篇论文]({url})",
+        "showing": "每个启用主题最多显示最新 {limit} 篇。下表由程序自动生成，编辑 `topics.yaml` 可调整主题范围。",
+        "no_active": "没有启用主题。请在 `topics.yaml` 中将某个主题的 `enabled` 设为 `true`。",
+        "topic_count": "_{count} 篇论文_ · [查看全部]({url})",
+        "no_papers": "_该主题尚未收录论文。_",
+        "table_header": "| 发表日期 | 标题 | 作者 | 代码 |",
+        "code": "代码",
+        "authors_unknown": "未知",
+        "et_al": " 等",
+        "not_collected": "尚未收录",
+        "usage": "使用说明",
+        "usage_file": "USAGE.md",
+        "topics": "主题配置",
+        "source": "源码",
+        "credits": "受 [cv-arxiv-daily](https://github.com/Vincentqyw/cv-arxiv-daily) 启发的全新实现，Apache-2.0 许可。",
+    },
+    "en": {
+        "language_switch": "[简体中文](README.md) | **English**",
+        "data_updated": "**Data updated:** {updated_at}",
+        "archive": "**Archive:** [Browse all {count} papers]({url})",
+        "showing": "Showing up to {limit} newest papers per enabled topic. The tables below are generated; edit `topics.yaml` to change coverage.",
+        "no_active": "No active topics. Set `enabled: true` on a topic in `topics.yaml`.",
+        "topic_count": "_{count} papers_ · [View all]({url})",
+        "no_papers": "_No papers collected for this topic yet._",
+        "table_header": "| Published | Title | Authors | Code |",
+        "code": "Code",
+        "authors_unknown": "Unknown",
+        "et_al": " et al.",
+        "not_collected": "Not yet collected",
+        "usage": "Usage",
+        "usage_file": "USAGE.en.md",
+        "topics": "Topics",
+        "source": "Source",
+        "credits": "Clean rewrite inspired by [cv-arxiv-daily](https://github.com/Vincentqyw/cv-arxiv-daily), Apache-2.0.",
+    },
+}
 
 
 def _md_text(value: str) -> str:
@@ -20,19 +61,21 @@ def _md_text(value: str) -> str:
     return text
 
 
-def _authors(authors: list[str], *, limit: int = 3) -> str:
+def _authors(authors: list[str], i18n: dict[str, str], *, limit: int = 3) -> str:
     if not authors:
-        return "Unknown"
+        return i18n["authors_unknown"]
     shown = authors[:limit]
     text = ", ".join(shown)
     if len(authors) > limit:
-        text += " et al."
+        text += i18n["et_al"]
     return _md_text(text)
 
 
-def _format_updated_at(value: str | None, timezone_name: str) -> str:
+def _format_updated_at(
+    value: str | None, timezone_name: str, i18n: dict[str, str]
+) -> str:
     if not value:
-        return "Not yet collected"
+        return i18n["not_collected"]
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
         return parsed.astimezone(ZoneInfo(timezone_name)).strftime("%Y-%m-%d %H:%M %Z")
@@ -40,66 +83,95 @@ def _format_updated_at(value: str | None, timezone_name: str) -> str:
         return value
 
 
-def _paper_rows(papers: list[Paper], limit: int) -> list[str]:
+def _paper_rows(
+    papers: list[Paper], limit: int, i18n: dict[str, str]
+) -> list[str]:
     rows: list[str] = []
     for paper in papers[:limit]:
         title = _md_text(paper.title)
         title_link = f"[{title}]({paper.abs_url})" if paper.abs_url else title
-        code = f"[Code]({paper.code_url})" if paper.code_url else "—"
+        code = f"[{i18n['code']}]({paper.code_url})" if paper.code_url else "—"
         rows.append(
-            f"| {paper.published} | {title_link} | {_authors(paper.authors)} | {code} |"
+            f"| {paper.published} | {title_link} | {_authors(paper.authors, i18n)} | {code} |"
         )
     return rows
 
 
-def render_readme(settings: Settings, topics: list[Topic], store: dict) -> str:
+def _site_url(settings: Settings, language: str, topic_id: str | None = None) -> str:
+    url = settings.site_url(topic_id)
+    if language == "en":
+        url += ("&" if "?" in url else "?") + "lang=en"
+    return url
+
+
+def _topic_display_name(topic: Topic, language: str) -> str:
+    if language == "zh" and topic.name_zh:
+        if topic.name_zh.casefold() != topic.name.casefold():
+            return f"{topic.name_zh}（{topic.name}）"
+        return topic.name_zh
+    return topic.name
+
+
+def render_readme(
+    settings: Settings,
+    topics: list[Topic],
+    store: dict,
+    language: str = "zh",
+) -> str:
+    if language not in README_I18N:
+        raise ValueError(f"Unsupported README language: {language!r}")
+    i18n = README_I18N[language]
+
     papers = sorted(
         store_papers(store), key=lambda paper: (paper.published, paper.id), reverse=True
     )
     active_topics = [topic for topic in topics if topic.enabled]
     updated_at = _format_updated_at(
-        store.get("meta", {}).get("updated_at"), settings.timezone
+        store.get("meta", {}).get("updated_at"), settings.timezone, i18n
     )
+    description = settings.description_zh if language == "zh" else settings.description
 
     lines: list[str] = [
         f"# {settings.title}",
         "",
-        settings.description,
+        i18n["language_switch"],
         "",
-        f"**Data updated:** {updated_at}  ",
-        f"**Archive:** [Browse all {len(papers)} papers]({settings.site_url()})",
+        description,
         "",
-        f"Showing up to {settings.readme_limit} newest papers per enabled topic. "
-        "The tables below are generated; edit `topics.yaml` to change coverage.",
+        i18n["data_updated"].format(updated_at=updated_at),
+        "",
+        i18n["archive"].format(
+            count=len(papers), url=_site_url(settings, language)
+        ),
+        "",
+        i18n["showing"].format(limit=settings.readme_limit),
         "",
     ]
 
     if not active_topics:
-        lines.extend(
-            [
-                "No active topics. Set `enabled: true` on a topic in `topics.yaml`.",
-                "",
-            ]
-        )
+        lines.extend([i18n["no_active"], ""])
 
     for topic in active_topics:
         topic_papers = [paper for paper in papers if topic.id in paper.topics]
         lines.extend(
             [
-                f"## {topic.name}",
+                f"## {_topic_display_name(topic, language)}",
                 "",
-                f"_{len(topic_papers)} papers_ · [View all]({settings.site_url(topic.id)})",
+                i18n["topic_count"].format(
+                    count=len(topic_papers),
+                    url=_site_url(settings, language, topic.id),
+                ),
                 "",
             ]
         )
         if not topic_papers:
-            lines.extend(["_No papers collected for this topic yet._", ""])
+            lines.extend([i18n["no_papers"], ""])
             continue
         lines.extend(
             [
-                "| Published | Title | Authors | Code |",
+                i18n["table_header"],
                 "| --- | --- | --- | --- |",
-                *_paper_rows(topic_papers, settings.readme_limit),
+                *_paper_rows(topic_papers, settings.readme_limit, i18n),
                 "",
             ]
         )
@@ -107,20 +179,27 @@ def render_readme(settings: Settings, topics: list[Topic], store: dict) -> str:
     lines.extend(
         [
             "---",
-            f"[Usage](USAGE.md) · [Topics]({settings.repository_url}/blob/main/topics.yaml) · "
-            f"[Source]({settings.repository_url})",
+            f"[{i18n['usage']}]({i18n['usage_file']}) · "
+            f"[{i18n['topics']}]({settings.repository_url}/blob/main/topics.yaml) · "
+            f"[{i18n['source']}]({settings.repository_url})",
             "",
-            "Clean rewrite inspired by "
-            "[cv-arxiv-daily](https://github.com/Vincentqyw/cv-arxiv-daily), Apache-2.0.",
+            i18n["credits"],
             "",
         ]
     )
     return "\n".join(lines)
 
 
-def write_readme(settings: Settings, topics: list[Topic], store: dict) -> bool:
-    from .storage import write_if_changed
+def english_readme_path(settings: Settings) -> Path:
+    readme_path = Path(settings.readme_path)
+    return readme_path.with_name(f"{readme_path.stem}.en{readme_path.suffix}")
 
-    return write_if_changed(
-        Path(settings.readme_path), render_readme(settings, topics, store)
+
+def write_readme(settings: Settings, topics: list[Topic], store: dict) -> bool:
+    zh_changed = write_if_changed(
+        Path(settings.readme_path), render_readme(settings, topics, store, "zh")
     )
+    en_changed = write_if_changed(
+        english_readme_path(settings), render_readme(settings, topics, store, "en")
+    )
+    return zh_changed or en_changed

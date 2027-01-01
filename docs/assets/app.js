@@ -214,6 +214,7 @@
     paginationPages: document.getElementById("pagination-pages"),
     pageInfo: document.getElementById("page-info"),
     resultsSection: document.getElementById("results"),
+    footerUsage: document.getElementById("footer-usage-link"),
     langButtons: Array.from(document.querySelectorAll(".lang-switch button")),
   };
 
@@ -292,6 +293,12 @@
     elements.langButtons.forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.lang === state.lang));
     });
+    if (elements.footerUsage) {
+      elements.footerUsage.href =
+        state.lang === "en"
+          ? "https://github.com/wangwang-xyz/arxiv-daily/blob/main/USAGE.en.md"
+          : "https://github.com/wangwang-xyz/arxiv-daily/blob/main/USAGE.md";
+    }
   }
 
   function formatUpdatedAt(value) {

@@ -32,14 +32,16 @@ def test_readme_only_shows_enabled_topics_and_recent_rows(tmp_path: Path) -> Non
     assert "## SLAM" in readme
     assert "## Old Topic" not in readme
     assert "A \\| B \\*test\\* &amp; More" in readme
-    assert "A, B, C et al." in readme
-    assert "[Code](https://github.com/acme/project)" in readme
+    assert "A, B, C 等" in readme
+    assert "[代码](https://github.com/acme/project)" in readme
     assert "2027-01-04" in readme
     assert "2027-01-03" in readme
     assert "| 2027-01-02 |" not in readme
     assert readme.count("| 2027-01-") == 2
     assert "2027-01-02 03:00 CST" in readme
-    assert "[View all](https://example.test/arxiv-daily/?topic=slam)" in readme
+    assert "[查看全部](https://example.test/arxiv-daily/?topic=slam)" in readme
+    assert "**简体中文** | [English](README.en.md)" in readme
+    assert "**数据更新：**" in readme
 
 
 def test_readme_sort_uses_published_not_updated(tmp_path: Path) -> None:
@@ -65,16 +67,50 @@ def test_readme_sort_uses_published_not_updated(tmp_path: Path) -> None:
     assert "Newer update" not in readme
 
 
+def test_english_readme_links_to_english_docs(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path, readme_limit=1)
+    topics = [Topic(id="slam", name="SLAM", name_zh="同时定位与建图", any=["SLAM"])]
+    papers = [
+        make_paper(
+            "2501.00001",
+            topics=["slam"],
+            title="A paper",
+            authors=["A", "B", "C", "D"],
+            code_url="https://github.com/acme/project",
+        )
+    ]
+    store = make_store(papers, topics, "2027-01-01T00:00:00Z")
+    readme = render_readme(settings, topics, store, "en")
+
+    assert "[简体中文](README.md) | **English**" in readme
+    assert "**Data updated:**" in readme
+    assert "[Browse all 1 papers](https://example.test/arxiv-daily/?lang=en)" in readme
+    assert "## SLAM" in readme
+    assert "A, B, C et al." in readme
+    assert "[Code](https://github.com/acme/project)" in readme
+    assert "[View all](https://example.test/arxiv-daily/?topic=slam&lang=en)" in readme
+    assert "[Usage](USAGE.en.md)" in readme
+    assert "[使用说明](USAGE.md)" not in readme
+
+
+def test_chinese_readme_uses_configured_topic_name(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path)
+    topics = [Topic(id="slam", name="SLAM", name_zh="同时定位与建图", any=["SLAM"])]
+    store = make_store([], topics, None)
+    readme = render_readme(settings, topics, store)
+    assert "## 同时定位与建图（SLAM）" in readme
+
+
 def test_readme_handles_no_topics_and_no_papers(tmp_path: Path) -> None:
     settings = make_settings(tmp_path)
     disabled = [Topic(id="old", name="Old", enabled=False, any=["old"])]
     store = make_store([], disabled, None)
     readme = render_readme(settings, disabled, store)
-    assert "No active topics" in readme
-    assert "Not yet collected" in readme
+    assert "没有启用主题" in readme
+    assert "尚未收录" in readme
 
     active = [Topic(id="slam", name="SLAM", any=["SLAM"])]
     store = make_store([], active, None)
     readme = render_readme(settings, active, store)
     assert "## SLAM" in readme
-    assert "No papers collected for this topic yet." in readme
+    assert "该主题尚未收录论文。" in readme

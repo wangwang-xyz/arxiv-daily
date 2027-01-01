@@ -12,6 +12,7 @@ def make_settings(tmp_path: Path, *, readme_limit: int = 10) -> Settings:
         root=root,
         title="ArXiv Daily",
         description="Test digest",
+        description_zh="测试摘要",
         url="https://example.test/arxiv-daily/",
         repository_url="https://github.com/example/arxiv-daily",
         timezone="Asia/Shanghai",

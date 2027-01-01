@@ -11,6 +11,7 @@ def write_project(tmp_path: Path) -> Path:
 site:
   title: Test Daily
   description: Test digest
+  description_zh: 测试摘要
   url: https://example.test/test/
   repository: https://github.com/example/test
   timezone: Asia/Shanghai
@@ -76,8 +77,13 @@ def test_build_creates_empty_data_and_readme(tmp_path: Path, capsys) -> None:
     settings = load_settings(config)
     assert settings.data_path.is_file()
     assert settings.readme_path.is_file()
+    english_readme = settings.readme_path.with_name("README.en.md")
+    assert english_readme.is_file()
     assert "# Test Daily" in settings.readme_path.read_text(encoding="utf-8")
-    assert "No papers collected for this topic yet." in settings.readme_path.read_text(
+    assert "该主题尚未收录论文。" in settings.readme_path.read_text(
+        encoding="utf-8"
+    )
+    assert "No papers collected for this topic yet." in english_readme.read_text(
         encoding="utf-8"
     )
     assert "Rebuilt outputs" in capsys.readouterr().out

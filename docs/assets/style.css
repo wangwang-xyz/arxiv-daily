@@ -694,17 +694,28 @@ button {
 }
 
 .filter-panel {
-  margin-top: 28px;
-  padding: 24px;
+  margin-top: 22px;
+  padding: 18px 20px;
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
 
 .filter-heading {
   align-items: center;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
+}
+
+.filter-heading .section-kicker {
+  margin-bottom: 4px;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+}
+
+.filter-heading h2 {
+  font-size: clamp(1.12rem, 1.6vw, 1.3rem);
+  letter-spacing: -0.025em;
 }
 
 .text-button {
@@ -713,7 +724,7 @@ button {
   background: transparent;
   color: var(--accent);
   cursor: pointer;
-  font-size: 0.81rem;
+  font-size: 0.77rem;
   font-weight: 650;
 }
 
@@ -729,32 +740,32 @@ button {
 
 .controls {
   display: grid;
-  grid-template-columns: minmax(250px, 2fr) repeat(2, minmax(150px, 1fr)) 112px;
-  gap: 14px;
+  grid-template-columns: minmax(230px, 2fr) repeat(2, minmax(140px, 1fr)) 104px;
+  gap: 10px;
   align-items: end;
 }
 
 .field {
   display: grid;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 
 .field label {
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 750;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
 .field input,
 .field select {
   width: 100%;
-  min-height: 43px;
-  padding: 9px 12px;
+  height: 38px;
+  padding: 0 10px;
   border: 1px solid var(--border);
-  border-radius: 11px;
+  border-radius: 10px;
   background: var(--surface-muted);
   color: var(--text);
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
@@ -783,7 +794,7 @@ button {
 }
 
 .field-small {
-  max-width: 120px;
+  max-width: 108px;
 }
 
 .input-wrap {
@@ -793,9 +804,9 @@ button {
 .input-icon {
   position: absolute;
   top: 50%;
-  left: 13px;
-  width: 18px;
-  height: 18px;
+  left: 11px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: var(--muted);
   stroke-linecap: round;
@@ -805,19 +816,19 @@ button {
 }
 
 .input-search input {
-  padding-left: 39px;
+  padding-left: 34px;
 }
 
 .field-hint {
-  margin: 14px 0 0;
+  margin: 9px 0 0;
   color: var(--muted);
-  font-size: 0.77rem;
+  font-size: 0.72rem;
 }
 
 .field-error {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--danger);
-  font-size: 0.81rem;
+  font-size: 0.77rem;
   font-weight: 650;
 }
 
@@ -1312,8 +1323,8 @@ button {
   }
 
   .filter-panel {
-    padding: 19px;
-    border-radius: 18px;
+    padding: 15px 16px;
+    border-radius: 16px;
   }
 
   .section-note {
@@ -1444,6 +1455,11 @@ button {
 
   .field-small {
     max-width: none;
+  }
+
+  .field input,
+  .field select {
+    height: 42px;
   }
 
   .filter-heading,

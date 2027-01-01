@@ -22,7 +22,8 @@ README_I18N = {
         "no_active": "没有启用主题。请在 `topics.yaml` 中将某个主题的 `enabled` 设为 `true`。",
         "topic_count": "_{count} 篇论文_ · [查看全部]({url})",
         "no_papers": "_该主题尚未收录论文。_",
-        "table_header": "| 发表日期 | 标题 | 作者 | 代码 |",
+        "table_header": "| 发表日期 | 标题 | 作者 | 链接 |",
+        "paper": "论文",
         "code": "代码",
         "authors_unknown": "未知",
         "et_al": " 等",
@@ -44,7 +45,8 @@ README_I18N = {
         "no_active": "No active topics. Set `enabled: true` on a topic in `topics.yaml`.",
         "topic_count": "_{count} papers_ · [View all]({url})",
         "no_papers": "_No papers collected for this topic yet._",
-        "table_header": "| Published | Title | Authors | Code |",
+        "table_header": "| Published | Title | Authors | Links |",
+        "paper": "Paper",
         "code": "Code",
         "authors_unknown": "Unknown",
         "et_al": " et al.",
@@ -95,10 +97,14 @@ def _paper_rows(
     rows: list[str] = []
     for paper in papers[:limit]:
         title = _md_text(paper.title)
-        title_link = f"[{title}]({paper.abs_url})" if paper.abs_url else title
-        code = f"[{i18n['code']}]({paper.code_url})" if paper.code_url else "—"
+        links: list[str] = []
+        if paper.abs_url:
+            links.append(f"[{i18n['paper']}]({paper.abs_url})")
+        if paper.code_url:
+            links.append(f"[{i18n['code']}]({paper.code_url})")
+        link_cell = "<br>".join(links) if links else "—"
         rows.append(
-            f"| {paper.published} | {title_link} | {_authors(paper.authors, i18n)} | {code} |"
+            f"| {paper.published} | {title} | {_authors(paper.authors, i18n)} | {link_cell} |"
         )
     return rows
 

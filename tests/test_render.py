@@ -33,6 +33,20 @@ def test_readme_only_shows_enabled_topics_and_recent_rows(tmp_path: Path) -> Non
     assert "## Old Topic" not in readme
     assert "A \\| B \\*test\\* &amp; More" in readme
     assert "A, B, C 等" in readme
+    assert "| 发表日期 | 标题 | 作者 | 链接 |" in readme
+    assert (
+        "| 2027-01-04 | A \\| B \\*test\\* &amp; More | A, B, C 等 | "
+        "[论文](https://arxiv.org/abs/2501.00004)<br>"
+        "[代码](https://github.com/acme/project) |"
+    ) in readme
+    assert (
+        "| 2027-01-03 | A paper | Ada Lovelace | "
+        "[论文](https://arxiv.org/abs/2501.00003) |"
+    ) in readme
+    assert (
+        "[A \\| B \\*test\\* &amp; More](https://arxiv.org/abs/2501.00004)"
+        not in readme
+    )
     assert "[代码](https://github.com/acme/project)" in readme
     assert "2027-01-04" in readme
     assert "2027-01-03" in readme
@@ -87,6 +101,13 @@ def test_english_readme_links_to_english_docs(tmp_path: Path) -> None:
     assert "[Browse all 1 papers](https://example.test/arxiv-daily/?lang=en)" in readme
     assert "## SLAM" in readme
     assert "A, B, C et al." in readme
+    assert "| Published | Title | Authors | Links |" in readme
+    assert (
+        "| 2027-01-01 | A paper | A, B, C et al. | "
+        "[Paper](https://arxiv.org/abs/2501.00001)<br>"
+        "[Code](https://github.com/acme/project) |"
+    ) in readme
+    assert "[A paper](https://arxiv.org/abs/2501.00001)" not in readme
     assert "[Code](https://github.com/acme/project)" in readme
     assert "[View all](https://example.test/arxiv-daily/?topic=slam&lang=en)" in readme
     assert "[Usage](USAGE.en.md)" in readme

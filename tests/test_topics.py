@@ -57,6 +57,64 @@ topics:
     assert build_query(topics[1]) == '(all:"NeRF")'
 
 
+def test_all_groups_are_loaded_anded_and_roundtripped(tmp_path: Path) -> None:
+    path = write_topics(
+        tmp_path,
+        """
+topics:
+  - id: robot-rl
+    name: Robot RL
+    all_groups:
+      - ["reinforcement learning", "RL"]
+      - ["locomotion", "legged robot"]
+    exclude:
+      - RLHF
+""",
+    )
+    topics = load_topics(path)
+    assert topics[0].all_groups == [
+        ["reinforcement learning", "RL"],
+        ["locomotion", "legged robot"],
+    ]
+    assert build_query(topics[0]) == (
+        '((all:"reinforcement learning" OR all:"RL") '
+        'AND (all:"locomotion" OR all:"legged robot")) '
+        'ANDNOT (all:"RLHF")'
+    )
+
+    save_topics(path, topics)
+    reloaded = load_topics(path)
+    assert reloaded[0].all_groups == topics[0].all_groups
+
+
+def test_empty_all_group_is_rejected(tmp_path: Path) -> None:
+    path = write_topics(
+        tmp_path,
+        """
+topics:
+  - id: broken
+    name: Broken
+    all_groups:
+      - []
+      - [RL]
+""",
+    )
+    with pytest.raises(ConfigError, match="group #1 must not be empty"):
+        load_topics(path)
+
+    path = write_topics(
+        tmp_path,
+        """
+topics:
+  - id: broken
+    name: Broken
+    all_groups: ["RL"]
+""",
+    )
+    with pytest.raises(ConfigError, match="group #1 must be a list"):
+        load_topics(path)
+
+
 def test_duplicate_ids_and_unknown_fields_are_rejected(tmp_path: Path) -> None:
     path = write_topics(
         tmp_path,

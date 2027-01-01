@@ -1,68 +1,224 @@
 topics:
+  - id: robotics
+    name: Robotics
+    name_zh: 机器人
+    enabled: true
+    categories:
+      - cs.RO
+
+  - id: robot-rl-control
+    name: Robot RL Control
+    name_zh: RL 机器人运动控制
+    enabled: true
+    all_groups:
+      - ["reinforcement learning", "reinforcement-learning", "deep reinforcement learning", "model-based reinforcement learning", "RL"]
+      - ["locomotion", "legged", "quadruped", "bipedal", "humanoid", "robot manipulation", "robotic manipulation", "dexterous manipulation", "whole-body control", "mobile manipulation", "robot control", "motion control", "motor control", "sim-to-real"]
+    exclude:
+      - reinforcement learning from human feedback
+      - RLHF
+    categories:
+      - cs.RO
+      - cs.LG
+      - cs.AI
+      - eess.SY
+
+  - id: robot-edge-models
+    name: Robot Edge Models
+    name_zh: 机器人端侧模型
+    enabled: true
+    all_groups:
+      - ["robot", "robotic", "robotics", "embodied", "on-robot"]
+      - ["edge deployment", "edge inference", "edge computing", "edge AI", "on-device", "on-device inference", "model compression", "network compression", "quantization", "knowledge distillation", "pruning", "lightweight model", "lightweight models", "efficient inference", "efficient model", "efficient models", "low-latency inference", "real-time inference", "embedded deployment", "embedded AI", "tinyML"]
+    categories:
+      - cs.RO
+      - cs.CV
+      - cs.AI
+      - cs.LG
+      - cs.AR
+
+  - id: 3d-gs
+    name: 3D Gaussian Splatting
+    name_zh: 3DGS
+    enabled: true
+    any:
+      - 3D Gaussian Splatting
+      - 3DGS
+      - Gaussian Splatting
+      - 4D Gaussian Splatting
+      - 4DGS
+      - Gaussian splat
+    categories:
+      - cs.CV
+      - cs.GR
+      - cs.RO
+
+  - id: feedforward-reconstruction
+    name: Feed-forward Reconstruction
+    name_zh: 前馈三维重建
+    enabled: true
+    any:
+      - feed-forward 3D reconstruction
+      - feedforward 3D reconstruction
+      - feed-forward reconstruction
+      - feedforward reconstruction
+      - pose-free 3D reconstruction
+      - generalizable 3D reconstruction
+      - pointmap regression
+      - point map regression
+      - feed-forward novel view synthesis
+      - feedforward novel view synthesis
+    categories:
+      - cs.CV
+      - cs.GR
+      - cs.RO
+
   - id: slam
     name: SLAM
     name_zh: SLAM
     enabled: true
     any:
       - SLAM
-      - Visual Odometry
-
-  - id: sfm
-    name: SFM
-    name_zh: SFM
-    enabled: true
-    any:
-      - SFM
-      - Structure from Motion
-
-  - id: visual-localization
-    name: Visual Localization
-    name_zh: 视觉定位
-    enabled: true
-    any:
-      - Visual Localization
-      - Camera Localization
-      - Camera Re-localisation
-      - Loop Closure Detection
+      - simultaneous localization and mapping
+      - simultaneous localisation and mapping
+      - visual SLAM
+      - LiDAR SLAM
+      - RGB-D SLAM
+      - visual-inertial SLAM
+      - visual inertial SLAM
+      - visual odometry
+      - visual-inertial odometry
+      - visual inertial odometry
+      - LiDAR odometry
+      - loop closure detection
       - visual place recognition
-      - image retrieval
+      - camera relocalization
+      - camera re-localisation
+    categories:
+      - cs.RO
+      - cs.CV
 
-  - id: 3d-gs
-    name: 3D GS
-    name_zh: 3D GS
+  - id: depth-estimation
+    name: Depth Estimation
+    name_zh: 深度估计
     enabled: true
     any:
-      - 3D GS
+      - depth estimation
+      - depth prediction
+      - depth completion
+      - monocular depth
+      - monocular depth estimation
+      - single-image depth
+      - single image depth
+      - relative depth
+      - metric depth
+      - stereo depth
+      - stereo matching
+      - depth foundation model
+      - depth foundation models
+    categories:
+      - cs.CV
+      - cs.RO
 
-  - id: scene-completion
-    name: Scene Completion
-    name_zh: 场景补全
+  - id: semantic-segmentation
+    name: Semantic Segmentation
+    name_zh: 语义分割
     enabled: true
     any:
-      - scene reconstruction
-      - 3D reconstruction
-      - SSC
-      - semantic scene completion
-      - 3D semantic completion
-      - voxel-wise semantic prediction
-      - scene completion + segmentation
+      - semantic segmentation
+      - semantic scene segmentation
+      - 3D semantic segmentation
+      - point cloud semantic segmentation
+      - open-vocabulary semantic segmentation
+      - zero-shot semantic segmentation
+      - video semantic segmentation
+      - semantic scene parsing
+    categories:
+      - cs.CV
+      - cs.RO
 
-  - id: embodied-intelligence
-    name: Embodied Intelligence
-    name_zh: 具身智能
+  - id: llm
+    name: Large Language Models
+    name_zh: LLM
     enabled: true
     any:
-      - Vision-Language-Action
-      - VLA
-      - Vision-Language Model
+      - large language model
+      - large language models
+      - LLM
+      - LLMs
+      - foundation language model
+      - foundation language models
+    categories:
+      - cs.CL
+      - cs.AI
+      - cs.LG
+
+  - id: vlm
+    name: Vision-Language Models
+    name_zh: VLM
+    enabled: true
+    any:
+      - vision-language model
+      - vision-language models
+      - vision language model
+      - vision language models
+      - visual language model
+      - visual language models
+      - multimodal large language model
+      - multimodal large language models
+      - multimodal LLM
+      - multimodal LLMs
+      - MLLM
+      - MLLMs
+      - large multimodal model
+      - large multimodal models
+      - vision-language foundation model
+      - vision-language foundation models
       - VLM
-      - Embodied AI
-      - Vision-Language Navigation
-      - VLN
+      - VLMs
+    categories:
+      - cs.CV
+      - cs.CL
+      - cs.AI
+      - cs.LG
 
-  - id: robotics
-    name: Robotics
-    name_zh: 机器人
+  - id: vla
+    name: Vision-Language-Action
+    name_zh: VLA
     enabled: true
     any:
-      - Robot
+      - vision-language-action
+      - vision language action
+      - vision-language-action model
+      - vision-language-action models
+      - VLA
+      - VLAs
+      - generalist robot policy
+      - generalist robot policies
+    categories:
+      - cs.RO
+      - cs.CV
+      - cs.AI
+      - cs.LG
+
+  - id: world-model
+    name: World Models
+    name_zh: 世界模型
+    enabled: true
+    any:
+      - world model
+      - world models
+      - world simulator
+      - world simulators
+      - action-conditioned world model
+      - action-conditioned world models
+      - video world model
+      - video world models
+      - latent world model
+      - latent world models
+      - robot world model
+      - embodied world model
+    categories:
+      - cs.RO
+      - cs.CV
+      - cs.AI
+      - cs.LG

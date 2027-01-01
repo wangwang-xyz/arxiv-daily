@@ -79,10 +79,21 @@ Rules:
 - `enabled: false` stops fetching and removes the topic from the README. Existing papers remain available in the archive.
 - `any` matches any listed phrase.
 - `all` requires every listed phrase.
+- `all_groups` is a list of OR groups; any phrase in each group may match, and every group must match.
 - `exclude` removes matching papers.
 - `categories` optionally limits results to arXiv categories such as `cs.RO`.
-- `any`, `all`, and `categories` are combined with AND. At least one is required.
+- `any`, `all`, `all_groups`, and `categories` are combined with AND. At least one is required.
 - Phrases are quoted automatically. Do not write raw arXiv boolean expressions into a phrase.
+
+For example, require both the reinforcement-learning group and the motion-control group to match:
+
+```yaml
+all_groups:
+  - ["reinforcement learning", "RL"]
+  - ["locomotion", "legged", "humanoid"]
+```
+
+`all_groups` requires editing YAML directly; existing groups are preserved when other fields are changed and saved through the CLI.
 
 The CLI can make routine edits:
 

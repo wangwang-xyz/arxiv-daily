@@ -79,10 +79,21 @@ topics:
 - `enabled: false` 会停止抓取并将其从 README 移除，但历史论文仍保留在归档中。
 - `any` 匹配任一短语。
 - `all` 要求所有短语都匹配。
+- `all_groups` 是若干 OR 组的列表；每组内任一短语匹配即可，所有组都必须匹配。
 - `exclude` 排除匹配的论文。
 - `categories` 可选地限定到 arXiv 分类，例如 `cs.RO`。
-- `any`、`all` 和 `categories` 之间按 AND 组合；至少需要其中一项。
+- `any`、`all`、`all_groups` 和 `categories` 之间按 AND 组合；至少需要其中一项。
 - 短语会自动加引号，不要把 arXiv 原始布尔表达式直接写进短语。
+
+例如，要求“强化学习组”和“运动控制组”同时命中：
+
+```yaml
+all_groups:
+  - ["reinforcement learning", "RL"]
+  - ["locomotion", "legged", "humanoid"]
+```
+
+`all_groups` 需要直接编辑 YAML；通过命令行修改其他字段并保存时，已有分组会被保留。
 
 命令行可以完成日常编辑：
 

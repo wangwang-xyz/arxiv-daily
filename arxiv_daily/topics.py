@@ -20,6 +20,7 @@ ALLOWED_FIELDS = {
     "enabled",
     "any",
     "all",
+    "all_groups",
     "exclude",
     "categories",
 }
@@ -59,6 +60,22 @@ def _categories(value: Any) -> list[str]:
     return items
 
 
+def _term_groups(value: Any, field_name: str) -> list[list[str]]:
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise ConfigError(f"{field_name} must be a list of term lists")
+    groups: list[list[str]] = []
+    for index, raw_group in enumerate(value, start=1):
+        if not isinstance(raw_group, list):
+            raise ConfigError(f"{field_name} group #{index} must be a list of strings")
+        group = _terms(raw_group, f"{field_name} group #{index}")
+        if not group:
+            raise ConfigError(f"{field_name} group #{index} must not be empty")
+        groups.append(group)
+    return groups
+
+
 @dataclass
 class Topic:
     id: str
@@ -67,6 +84,7 @@ class Topic:
     enabled: bool = True
     any: list[str] = field(default_factory=list)
     all: list[str] = field(default_factory=list)
+    all_groups: list[list[str]] = field(default_factory=list)
     exclude: list[str] = field(default_factory=list)
     categories: list[str] = field(default_factory=list)
 
@@ -78,7 +96,7 @@ class Topic:
         }
         if self.name_zh:
             data["name_zh"] = self.name_zh
-        for key in ("any", "all", "exclude", "categories"):
+        for key in ("any", "all", "all_groups", "exclude", "categories"):
             value = getattr(self, key)
             if value:
                 data[key] = value
@@ -98,12 +116,13 @@ def _validate_topic(topic: Topic) -> Topic:
         topic.name_zh = topic.name_zh.strip() or None
     if not isinstance(topic.enabled, bool):
         raise ConfigError(f"Topic {topic.id!r}: enabled must be true or false")
-    if not (topic.any or topic.all or topic.categories):
+    if not (topic.any or topic.all or topic.all_groups or topic.categories):
         raise ConfigError(
-            f"Topic {topic.id!r} needs at least one of: any, all, categories"
+            f"Topic {topic.id!r} needs at least one of: any, all, all_groups, categories"
         )
     _terms(topic.any, f"{topic.id}.any")
     _terms(topic.all, f"{topic.id}.all")
+    _term_groups(topic.all_groups, f"{topic.id}.all_groups")
     _terms(topic.exclude, f"{topic.id}.exclude")
     _categories(topic.categories)
     return topic
@@ -157,6 +176,9 @@ def load_topics(path: str | Path) -> list[Topic]:
                 enabled=enabled,
                 any=_terms(entry.get("any"), f"{entry.get('id')}.any"),
                 all=_terms(entry.get("all"), f"{entry.get('id')}.all"),
+                all_groups=_term_groups(
+                    entry.get("all_groups"), f"{entry.get('id')}.all_groups"
+                ),
                 exclude=_terms(entry.get("exclude"), f"{entry.get('id')}.exclude"),
                 categories=_categories(entry.get("categories")),
             )
@@ -189,6 +211,8 @@ def build_query(topic: Topic) -> str:
     parts: list[str] = []
     if topic.all:
         parts.append("(" + " AND ".join(query_phrase(term) for term in topic.all) + ")")
+    for group in topic.all_groups:
+        parts.append("(" + " OR ".join(query_phrase(term) for term in group) + ")")
     if topic.any:
         parts.append("(" + " OR ".join(query_phrase(term) for term in topic.any) + ")")
     if topic.categories:

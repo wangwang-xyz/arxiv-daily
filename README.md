@@ -2,8 +2,8 @@
 
 Automatically collect and showcase arXiv papers by topic.
 
-**Data updated:** 2027-01-01 19:55 CST  
-**Archive:** [Browse all 260 papers](https://wangwang-xyz.github.io/arxiv-daily/)
+**Data updated:** 2027-01-01 20:12 CST  
+**Archive:** [Browse all 469 papers](https://wangwang-xyz.github.io/arxiv-daily/)
 
 Showing up to 10 newest papers per enabled topic. The tables below are generated; edit `topics.yaml` to change coverage.
 
@@ -83,7 +83,7 @@ _50 papers_ · [View all](https://wangwang-xyz.github.io/arxiv-daily/?topic=scen
 
 ## Embodied Intelligence
 
-_50 papers_ · [View all](https://wangwang-xyz.github.io/arxiv-daily/?topic=embodied-intelligence)
+_136 papers_ · [View all](https://wangwang-xyz.github.io/arxiv-daily/?topic=embodied-intelligence)
 
 | Published | Title | Authors | Code |
 | --- | --- | --- | --- |
@@ -100,7 +100,7 @@ _50 papers_ · [View all](https://wangwang-xyz.github.io/arxiv-daily/?topic=embo
 
 ## Robotics
 
-_50 papers_ · [View all](https://wangwang-xyz.github.io/arxiv-daily/?topic=robotics)
+_217 papers_ · [View all](https://wangwang-xyz.github.io/arxiv-daily/?topic=robotics)
 
 | Published | Title | Authors | Code |
 | --- | --- | --- | --- |

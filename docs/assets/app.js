@@ -237,7 +237,7 @@
       elements.updatedAt.textContent = formatUpdatedAt(data.meta?.updated_at);
       const total = state.papers.length;
       elements.totalCount.textContent = `${total} ${total === 1 ? "paper" : "papers"}`;
-      state.filtered = sortPapers(state.papers);
+      state.filtered = sortPapers(state.papers.filter(matches));
       render();
     } catch (error) {
       elements.updatedAt.textContent = "Load failed";

@@ -1,0 +1,20 @@
+site:
+  title: "ArXiv Daily"
+  description: "Automatically collect and showcase arXiv papers by topic."
+  url: "https://wangwang-xyz.github.io/arxiv-daily/"
+  repository: "https://github.com/wangwang-xyz/arxiv-daily"
+  timezone: "Asia/Shanghai"
+  readme_limit: 10
+
+fetch:
+  lookback_days: 3
+  bootstrap_days: 30
+  max_results_per_topic: 500
+  bootstrap_max_results_per_topic: 50
+  delay_seconds: 3.0
+  retries: 3
+
+paths:
+  topics: "topics.yaml"
+  data: "docs/data/papers.json"
+  readme: "README.md"

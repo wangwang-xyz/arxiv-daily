@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A compact archive of arXiv papers collected by topic.">
+    <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#10151c" media="(prefers-color-scheme: dark)">
+    <title>ArXiv Daily</title>
+    <link rel="stylesheet" href="./assets/style.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div>
+          <p class="eyebrow">arXiv digest</p>
+          <h1>ArXiv Daily</h1>
+          <p class="subtitle">Papers collected automatically by topic, with the newest first.</p>
+        </div>
+        <dl class="header-meta">
+          <div>
+            <dt>Data updated</dt>
+            <dd id="updated-at">Loading…</dd>
+          </div>
+          <div>
+            <dt>Archive</dt>
+            <dd id="total-count">—</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="controls" aria-label="Filter papers">
+        <div class="field field-search">
+          <label for="search">Search</label>
+          <input
+            id="search"
+            type="search"
+            placeholder="Title, author, abstract, or arXiv id"
+            autocomplete="off"
+            spellcheck="false"
+          >
+        </div>
+        <div class="field">
+          <label for="topic">Topic</label>
+          <select id="topic">
+            <option value="all">All topics</option>
+          </select>
+        </div>
+        <div class="field field-small">
+          <label for="page-size">Per page</label>
+          <select id="page-size">
+            <option value="20" selected>20</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+      </section>
+
+      <p id="results-count" class="results-count" aria-live="polite"></p>
+      <section id="papers" class="paper-list" aria-label="Papers" aria-live="polite"></section>
+
+      <nav class="pagination" aria-label="Pagination">
+        <button id="prev-page" type="button">Previous</button>
+        <span id="page-info" aria-live="polite"></span>
+        <button id="next-page" type="button">Next</button>
+      </nav>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p>Generated from structured arXiv metadata. No tracking, no external scripts.</p>
+        <p class="footer-links">
+          <a href="https://github.com/wangwang-xyz/arxiv-daily">Source</a>
+          <a href="https://github.com/wangwang-xyz/arxiv-daily/blob/main/topics.yaml">Topics</a>
+          <a href="https://github.com/wangwang-xyz/arxiv-daily/blob/main/USAGE.md">Usage</a>
+        </p>
+      </div>
+    </footer>
+
+    <noscript>
+      <p class="noscript">This archive needs JavaScript to filter and paginate papers.</p>
+    </noscript>
+    <script src="./assets/app.js" defer></script>
+  </body>
+</html>

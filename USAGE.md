@@ -1,0 +1,130 @@
+# Usage
+
+ArXiv Daily is split into four small parts:
+
+1. `topics.yaml` defines what to collect, with stable ids and `enabled` flags.
+2. `arxiv_daily` fetches arXiv metadata, merges it by arXiv id, and stores structured JSON.
+3. `README.md` shows only a compact recent slice, generated from that JSON.
+4. `docs/` is a static archive page with search, topic filtering, and pagination.
+
+The repository starts with a clean data set. Papers are stored once, even when they match several topics.
+
+## Local setup
+
+From the repository root:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements-dev.txt
+python -m pytest
+python -m arxiv_daily run --dry-run
+python -m arxiv_daily run
+```
+
+`run` fetches papers, updates `docs/data/papers.json`, and regenerates `README.md`. `build` rewrites the data metadata and README from the current `topics.yaml` without making network requests.
+
+The browser archive needs a local web server; opening `docs/index.html` directly through `file://` will not load JSON in most browsers:
+
+```powershell
+python -m http.server 8000 --directory docs
+```
+
+Then open `http://localhost:8000/`.
+
+## Managing topics
+
+`topics.yaml` contains a list under `topics`. Each entry has a stable `id`, a display `name`, an `enabled` flag, and at least one query field.
+
+```yaml
+topics:
+  - id: slam
+    name: SLAM
+    enabled: true
+    any:
+      - SLAM
+      - Visual Odometry
+    categories:
+      - cs.CV
+      - cs.RO
+```
+
+Rules:
+
+- `id` is the stable key stored on papers. Do not reuse it for a different topic.
+- `name` is presentation only. Rename it freely; history stays attached to the id.
+- `enabled: false` stops fetching and removes the topic from the README. Existing papers remain available in the archive.
+- `any` matches any listed phrase.
+- `all` requires every listed phrase.
+- `exclude` removes matching papers.
+- `categories` optionally limits results to arXiv categories such as `cs.RO`.
+- `any`, `all`, and `categories` are combined with AND. At least one is required.
+- Phrases are quoted automatically. Do not write raw arXiv boolean expressions into a phrase.
+
+The CLI can make routine edits:
+
+```powershell
+python -m arxiv_daily topics list
+python -m arxiv_daily topics validate
+python -m arxiv_daily topics add --id humanoid --name "Humanoid Robots" --any "humanoid robot" --any "legged locomotion" --category cs.RO
+python -m arxiv_daily topics rename humanoid "Humanoid"
+python -m arxiv_daily topics disable humanoid
+python -m arxiv_daily topics enable humanoid
+```
+
+After editing topics, run `python -m arxiv_daily build` to regenerate the README and topic labels without fetching, or let the next scheduled run do it.
+
+The CLI rewrites `topics.yaml` in a canonical layout. If you add YAML comments, edit the file directly or use the CLI consistently.
+
+## Fetch behavior
+
+- A topic that has no stored papers yet uses `fetch.bootstrap_days` and `fetch.bootstrap_max_results_per_topic`, so the archive starts with a useful recent slice.
+- An existing topic uses `fetch.lookback_days` with an overlap and deduplicates by arXiv id. This makes repeated and slightly overlapping runs safe.
+- `python -m arxiv_daily run --since 2026-12-01` performs an explicit backfill window.
+- `python -m arxiv_daily run --topics slam,sfm` limits a run to selected enabled topics.
+- If any selected topic fails, the run exits with an error and writes no partial data.
+- Code links are optional. A GitHub link explicitly present in the arXiv comment or abstract is used when available; no third-party code search API is required.
+
+## Configuration
+
+`config.yaml` contains site, fetch, and path settings:
+
+- `site.url`: GitHub Pages URL used by README links.
+- `site.repository`: repository URL used by README links.
+- `site.timezone`: timezone used to display the last data update.
+- `site.readme_limit`: maximum number of newest papers per enabled topic in the README.
+- `fetch.*`: initial window, daily window, scan caps, request delay, and retry count.
+- `paths.*`: locations of `topics.yaml`, the canonical data file, and the README.
+
+If the repository is renamed, update `site.url`, `site.repository`, and the footer links in `docs/index.html`.
+
+## GitHub Actions and Pages
+
+`.github/workflows/update.yml` runs once a day at 00:30 UTC and can be triggered manually. Manual runs accept an optional ISO date (`since`) and optional comma-separated topic ids. The workflow runs the tests first, fetches papers, and commits only when generated files change.
+
+`.github/workflows/tests.yml` runs the test suite on pushes and pull requests.
+
+The static site lives in `docs/`. GitHub Pages can publish from the `main` branch's `/docs` folder. `docs/.nojekyll` disables Jekyll processing, so no theme or Ruby build is involved.
+
+## Data model
+
+`docs/data/papers.json` contains:
+
+- `meta.schema_version`
+- `meta.updated_at`: last time a paper was added or changed
+- `meta.topics`: display names and enabled flags used by the archive filter
+- `papers`: a list sorted by `published` date, then arXiv id
+
+Each paper stores its arXiv id, title, authors, abstract, published/updated dates, categories, arXiv links, optional code link, topic ids, and the first time it was added. A paper's `topics` list is the union of matching topic ids.
+
+## Tests
+
+```powershell
+python -m pytest
+```
+
+Tests cover topic validation and query construction, merging and idempotency, README limits and escaping, result normalization, and all-or-nothing update behavior. They do not call the arXiv API.
+
+## Attribution
+
+This is a clean rewrite inspired by [cv-arxiv-daily](https://github.com/Vincentqyw/cv-arxiv-daily). The original project and this rewrite use the Apache License 2.0; see `LICENSE` and `NOTICE`.

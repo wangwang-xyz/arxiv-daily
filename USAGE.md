@@ -125,7 +125,7 @@ python -m arxiv_daily topics enable humanoid
 
 ## GitHub Actions 与 Pages
 
-`.github/workflows/update.yml` 每天 UTC 00:30（北京时间 08:30）运行一次，也可以手动触发。手动运行支持可选的 ISO 日期（`since`）和逗号分隔的主题 id。工作流先运行测试，再抓取论文，并且只在生成文件发生变化时提交。`README.md` 和 `README.en.md` 会在同一次运行中一起生成和提交。
+`.github/workflows/update.yml` 每天 UTC 00:00（北京时间 08:00）运行一次，也可以手动触发。手动运行支持可选的 ISO 日期（`since`）和逗号分隔的主题 id。工作流先运行测试，再抓取论文，并且只在生成文件发生变化时提交。`README.md` 和 `README.en.md` 会在同一次运行中一起生成和提交。
 
 `.github/workflows/tests.yml` 在推送和 Pull Request 时运行测试。
 

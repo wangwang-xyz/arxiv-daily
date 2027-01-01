@@ -125,7 +125,7 @@ If the repository is renamed, update `site.url`, `site.repository`, and the foot
 
 ## GitHub Actions and Pages
 
-`.github/workflows/update.yml` runs once a day at 00:30 UTC and can be triggered manually. Manual runs accept an optional ISO date (`since`) and optional comma-separated topic ids. The workflow runs the tests first, fetches papers, and commits only when generated files change. Both `README.md` and `README.en.md` are generated and committed together.
+`.github/workflows/update.yml` runs once a day at 00:00 UTC and can be triggered manually. Manual runs accept an optional ISO date (`since`) and optional comma-separated topic ids. The workflow runs the tests first, fetches papers, and commits only when generated files change. Both `README.md` and `README.en.md` are generated and committed together.
 
 `.github/workflows/tests.yml` runs the test suite on pushes and pull requests.
 

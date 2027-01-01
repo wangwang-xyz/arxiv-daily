@@ -2,11 +2,14 @@
   "use strict";
 
   const LANG_STORAGE_KEY = "arxiv-daily-language";
+  const VISIBLE_TOPIC_LIMIT = 4;
+  const CHECK_ICON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>';
 
   const I18N = {
     zh: {
       pageTitle: "ArXiv Daily · 论文归档",
-      metaDescription: "按主题收录 arXiv 论文，支持中英文、关键词、日期范围和主题卡片筛选。",
+      metaDescription: "按主题收录 arXiv 论文，支持中英文、关键词、日期范围和主题多选筛选。",
       skipToContent: "跳到主要内容",
       siteNavLabel: "站点导航",
       brandTagline: "论文日报",
@@ -30,11 +33,15 @@
       noDataYet: "暂无数据",
       topicKicker: "主题导航",
       topicsTitle: "从感兴趣的主题开始",
-      topicsNote: "点击卡片筛选，论文可同时属于多个主题。",
+      topicsNote: "点击卡片可多选主题，论文匹配任一已选主题即可。",
       topicFilterLabel: "按主题筛选论文",
       allTopics: "全部主题",
       allTopicsHint: "查看完整归档",
       topicDisabled: "已停用",
+      moreTopics: "更多主题",
+      moreTopicsPanelLabel: "其余主题",
+      moreTopicsAria: (selected, total) =>
+        `更多主题，共 ${total} 个，已选 ${selected} 个`,
       topicPaperCount: (count) => `${count} 篇论文`,
       allTopicsCardAria: (count) => `全部主题，共 ${count} 篇论文`,
       topicCardAria: (name, count) => `${name}，${count} 篇论文`,
@@ -89,7 +96,7 @@
     },
     en: {
       pageTitle: "ArXiv Daily · Paper Archive",
-      metaDescription: "A topic-based arXiv paper archive with a bilingual UI, date ranges, and topic cards.",
+      metaDescription: "A topic-based arXiv paper archive with a bilingual UI, date ranges, and multi-select topic cards.",
       skipToContent: "Skip to main content",
       siteNavLabel: "Site navigation",
       brandTagline: "Paper digest",
@@ -113,11 +120,15 @@
       noDataYet: "No data yet",
       topicKicker: "Topic navigation",
       topicsTitle: "Start with a topic",
-      topicsNote: "Click a card to filter. A paper can belong to more than one topic.",
+      topicsNote: "Select multiple cards to filter. A paper needs to match any selected topic.",
       topicFilterLabel: "Filter papers by topic",
       allTopics: "All topics",
       allTopicsHint: "View the full archive",
       topicDisabled: "Disabled",
+      moreTopics: "More topics",
+      moreTopicsPanelLabel: "More topics",
+      moreTopicsAria: (selected, total) =>
+        `More topics, ${total} total, ${selected} selected`,
       topicPaperCount: (count) => `${count} ${count === 1 ? "paper" : "papers"}`,
       allTopicsCardAria: (count) => `All topics, ${count} papers`,
       topicCardAria: (name, count) => `${name}, ${count} papers`,
@@ -178,7 +189,9 @@
     topicById: new Map(),
     updatedAt: null,
     query: "",
-    topic: "all",
+    selectedTopics: new Set(),
+    hiddenTopicIds: [],
+    moreExpanded: false,
     dateFrom: "",
     dateTo: "",
     page: 1,
@@ -187,7 +200,7 @@
     lang: "zh",
     status: "loading",
     loadError: "",
-    requestedTopic: null,
+    requestedTopics: [],
   };
 
   const elements = {
@@ -198,6 +211,10 @@
     totalUnit: document.getElementById("total-unit"),
     topicUnit: document.getElementById("topic-unit"),
     topicCards: document.getElementById("topic-cards"),
+    topicMore: document.getElementById("topic-more"),
+    topicMoreToggle: document.getElementById("topic-more-toggle"),
+    topicMoreCount: document.getElementById("topic-more-count"),
+    topicMorePanel: document.getElementById("topic-more-panel"),
     search: document.getElementById("search"),
     dateFrom: document.getElementById("date-from"),
     dateTo: document.getElementById("date-to"),
@@ -267,7 +284,11 @@
     state.dateTo = isValidIsoDate(to) ? to : "";
     const requestedPage = Number.parseInt(params.get("page") || "1", 10);
     state.page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-    state.requestedTopic = params.get("topic");
+    state.requestedTopics = params
+      .getAll("topic")
+      .flatMap((value) => value.split(","))
+      .map((value) => value.trim())
+      .filter(Boolean);
     elements.search.value = state.query;
     elements.dateFrom.value = state.dateFrom;
     elements.dateTo.value = state.dateTo;
@@ -366,16 +387,14 @@
       }
     }
     state.topicById = new Map(state.topics.map((topic) => [topic.id, topic]));
-    if (state.requestedTopic && state.topicById.has(state.requestedTopic)) {
-      state.topic = state.requestedTopic;
-    } else {
-      state.topic = "all";
-    }
-    state.requestedTopic = null;
+    state.selectedTopics = new Set(
+      state.requestedTopics.filter((topicId) => state.topicById.has(topicId))
+    );
+    state.requestedTopics = [];
   }
 
   function topicName(topic) {
-    if (!topic) return state.topic;
+    if (!topic) return "";
     if (state.lang === "zh" && topic.name_zh) return topic.name_zh;
     return topic.name || topic.id;
   }
@@ -408,65 +427,173 @@
     return Math.abs(hash) % 360;
   }
 
-  function topicCard(topic, count) {
+  function isAllTopics() {
+    return state.selectedTopics.size === 0;
+  }
+
+  function topicIsSelected(topicId) {
+    return state.selectedTopics.has(topicId);
+  }
+
+  function topicCard(topic, count, active) {
     const isAll = topic.id === "all";
     const button = el("button", `topic-card${isAll ? " topic-card-all" : ""}`);
     button.type = "button";
     button.dataset.topic = topic.id;
-    button.setAttribute("aria-pressed", String(state.topic === topic.id));
-    if (state.topic === topic.id) button.classList.add("is-active");
+    button.setAttribute("aria-pressed", String(active));
+    if (active) button.classList.add("is-active");
     if (!isAll) button.style.setProperty("--topic-hue", String(hueFor(topic.id)));
 
     const top = el("span", "topic-card-top");
     top.append(el("span", "topic-dot"));
-    const nameWrap = el("span", "topic-name-wrap");
-    nameWrap.append(el("span", "topic-name", isAll ? t("allTopics") : topicName(topic)));
-    const secondary = isAll ? "" : topicSecondary(topic);
-    if (secondary && topic.enabled) nameWrap.append(el("span", "topic-name-en", secondary));
-    if (!isAll && !topic.enabled) {
-      nameWrap.append(el("span", "topic-name-en", t("topicDisabled")));
-    }
-    top.append(nameWrap);
+    top.append(el("span", "topic-name", isAll ? t("allTopics") : topicName(topic)));
+    const check = el("span", "topic-check");
+    check.setAttribute("aria-hidden", "true");
+    check.innerHTML = CHECK_ICON;
+    top.append(check);
     button.append(top);
-    button.append(el("span", "topic-count", tf("topicPaperCount", count)));
-    if (isAll) button.append(el("span", "topic-card-hint", t("allTopicsHint")));
+
+    const meta = el("span", "topic-card-meta");
+    meta.append(el("span", "topic-count", tf("topicPaperCount", count)));
+    let secondary = "";
+    if (isAll) secondary = t("allTopicsHint");
+    else if (!topic.enabled) secondary = t("topicDisabled");
+    else secondary = topicSecondary(topic);
+    if (secondary) meta.append(el("span", "topic-name-secondary", secondary));
+    button.append(meta);
 
     button.setAttribute(
       "aria-label",
       isAll ? tf("allTopicsCardAria", count) : tf("topicCardAria", topicName(topic), count)
     );
-    button.addEventListener("click", () => {
-      selectTopic(topic.id, { scroll: true });
-    });
+    button.addEventListener("click", () => toggleTopic(topic.id));
     return button;
+  }
+
+  function topicOption(topic, count) {
+    const button = el("button", "topic-option");
+    button.type = "button";
+    button.dataset.topic = topic.id;
+    const active = topicIsSelected(topic.id);
+    button.setAttribute("aria-pressed", String(active));
+    if (active) button.classList.add("is-active");
+
+    const mark = el("span", "topic-option-mark");
+    mark.setAttribute("aria-hidden", "true");
+    mark.innerHTML = CHECK_ICON;
+    button.append(mark);
+
+    const body = el("span", "topic-option-body");
+    body.append(el("span", "topic-option-name", topicName(topic)));
+    const secondary = !topic.enabled ? t("topicDisabled") : topicSecondary(topic);
+    const countText = tf("topicPaperCount", count);
+    body.append(
+      el("span", "topic-option-meta", secondary ? `${secondary} · ${countText}` : countText)
+    );
+    button.append(body);
+    button.setAttribute("aria-label", tf("topicCardAria", topicName(topic), count));
+    button.addEventListener("click", () => toggleTopic(topic.id));
+    return button;
+  }
+
+  function rankedTopics() {
+    return state.topics
+      .map((topic, index) => ({ topic, count: topicCount(topic.id), index }))
+      .filter(({ topic, count }) => topic.enabled || count > 0)
+      .sort((a, b) => b.count - a.count || a.index - b.index);
   }
 
   function renderTopicCards() {
     elements.topicCards.replaceChildren();
+    const ranked = rankedTopics();
+    const visible = ranked.slice(0, VISIBLE_TOPIC_LIMIT);
+    const hidden = ranked.slice(VISIBLE_TOPIC_LIMIT);
+    state.hiddenTopicIds = hidden.map(({ topic }) => topic.id);
+
     const fragment = document.createDocumentFragment();
-    fragment.append(topicCard({ id: "all", name: "", enabled: true }, topicCount("all")));
-    for (const topic of state.topics) {
-      const count = topicCount(topic.id);
-      if (!topic.enabled && count === 0) continue;
-      fragment.append(topicCard(topic, count));
+    fragment.append(
+      topicCard({ id: "all", name: "", enabled: true }, topicCount("all"), isAllTopics())
+    );
+    for (const { topic, count } of visible) {
+      fragment.append(topicCard(topic, count, topicIsSelected(topic.id)));
     }
     elements.topicCards.append(fragment);
+
+    const panelFragment = document.createDocumentFragment();
+    for (const { topic, count } of hidden) {
+      panelFragment.append(topicOption(topic, count));
+    }
+    elements.topicMorePanel.replaceChildren(panelFragment);
+    elements.topicMoreToggle.disabled = hidden.length === 0;
+    if (!hidden.length) state.moreExpanded = false;
+    setMorePanelExpanded(state.moreExpanded);
+    updateMoreTopicsButton();
+  }
+
+  function hiddenSelectedCount() {
+    return state.hiddenTopicIds.reduce(
+      (count, topicId) => count + (state.selectedTopics.has(topicId) ? 1 : 0),
+      0
+    );
+  }
+
+  function updateMoreTopicsButton() {
+    const total = state.hiddenTopicIds.length;
+    elements.topicMore.hidden = total === 0;
+    elements.topicMoreCount.classList.toggle("has-selection", hiddenSelectedCount() > 0);
+    if (!total) return;
+    const selected = hiddenSelectedCount();
+    elements.topicMoreCount.textContent = selected
+      ? `${selected}/${total}`
+      : String(total);
+    elements.topicMoreToggle.setAttribute(
+      "aria-label",
+      tf("moreTopicsAria", selected, total)
+    );
   }
 
   function updateTopicSelection() {
     elements.topicCards.querySelectorAll(".topic-card").forEach((button) => {
-      const active = button.dataset.topic === state.topic;
+      const active =
+        button.dataset.topic === "all"
+          ? isAllTopics()
+          : topicIsSelected(button.dataset.topic);
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
+    elements.topicMorePanel.querySelectorAll(".topic-option").forEach((button) => {
+      const active = topicIsSelected(button.dataset.topic);
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    updateMoreTopicsButton();
   }
 
-  function selectTopic(topicId, options = {}) {
-    if (topicId !== "all" && !state.topicById.has(topicId)) return;
-    state.topic = topicId;
+  function setMorePanelExpanded(expanded) {
+    state.moreExpanded = Boolean(expanded) && state.hiddenTopicIds.length > 0;
+    elements.topicMoreToggle.setAttribute("aria-expanded", String(state.moreExpanded));
+    elements.topicMorePanel.hidden = !state.moreExpanded;
+  }
+
+  function toggleTopic(topicId) {
+    if (topicId === "all") {
+      state.selectedTopics.clear();
+    } else if (state.topicById.has(topicId)) {
+      if (state.selectedTopics.has(topicId)) state.selectedTopics.delete(topicId);
+      else state.selectedTopics.add(topicId);
+    } else {
+      return;
+    }
     updateTopicSelection();
     applyFilters();
-    if (options.scroll) scrollToResults();
+  }
+
+  function filterByTopic(topicId) {
+    if (!state.topicById.has(topicId)) return;
+    state.selectedTopics = new Set([topicId]);
+    updateTopicSelection();
+    applyFilters();
+    scrollToResults();
   }
 
   function dateRangeInvalid() {
@@ -497,8 +624,8 @@
 
   function matches(paper) {
     if (
-      state.topic !== "all" &&
-      !(paper.topics || []).includes(state.topic)
+      state.selectedTopics.size &&
+      !(paper.topics || []).some((topicId) => state.selectedTopics.has(topicId))
     ) {
       return false;
     }
@@ -549,12 +676,13 @@
       });
     }
 
-    if (state.topic !== "all") {
-      const topic = state.topicById.get(state.topic);
+    for (const topicId of state.selectedTopics) {
+      const topic = state.topicById.get(topicId);
+      if (!topic) continue;
       chips.push({
         label: t("filterTopic"),
         value: topicName(topic),
-        remove: () => selectTopic("all"),
+        remove: () => toggleTopic(topicId),
       });
     }
 
@@ -654,7 +782,7 @@
       badge.type = "button";
       badge.style.setProperty("--topic-hue", String(hueFor(topicId)));
       badge.addEventListener("click", () => {
-        selectTopic(topicId, { scroll: true });
+        filterByTopic(topicId);
       });
       badges.append(badge);
     }
@@ -813,7 +941,10 @@
         if (value) url.searchParams.set(key, value);
         else url.searchParams.delete(key);
       };
-      set("topic", state.topic === "all" ? "" : state.topic);
+      url.searchParams.delete("topic");
+      for (const topicId of state.selectedTopics) {
+        url.searchParams.append("topic", topicId);
+      }
       set("q", state.query);
       set("from", state.dateFrom);
       set("to", state.dateTo);
@@ -845,7 +976,7 @@
 
   function resetFilters() {
     state.query = "";
-    state.topic = "all";
+    state.selectedTopics.clear();
     state.dateFrom = "";
     state.dateTo = "";
     state.page = 1;
@@ -933,6 +1064,21 @@
   elements.nextPage.addEventListener("click", () => goToPage(state.page + 1));
   elements.langButtons.forEach((button) => {
     button.addEventListener("click", () => setLanguage(button.dataset.lang));
+  });
+
+  elements.topicMoreToggle.addEventListener("click", () => {
+    setMorePanelExpanded(!state.moreExpanded);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!state.moreExpanded || elements.topicMore.contains(event.target)) return;
+    setMorePanelExpanded(false);
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !state.moreExpanded) return;
+    setMorePanelExpanded(false);
+    elements.topicMoreToggle.focus();
   });
 
   readInitialState();

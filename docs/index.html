@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0d131b" media="(prefers-color-scheme: dark)">
     <title>ArXiv Daily · 论文归档</title>
     <link rel="icon" href="./favicon.svg?v=2" type="image/svg+xml">
-    <link rel="stylesheet" href="./assets/style.css?v=2">
+    <link rel="stylesheet" href="./assets/style.css?v=3">
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="skipToContent">跳到主要内容</a>
@@ -87,7 +87,7 @@
             <p class="section-kicker" data-i18n="topicKicker">主题导航</p>
             <h2 id="topics-title" data-i18n="topicsTitle">从感兴趣的主题开始</h2>
           </div>
-          <p class="section-note" data-i18n="topicsNote">点击卡片筛选，论文可同时属于多个主题。</p>
+          <p class="section-note" data-i18n="topicsNote">点击卡片可多选主题，论文匹配任一已选主题即可。</p>
         </div>
         <div
           id="topic-cards"
@@ -96,6 +96,29 @@
           aria-label="按主题筛选论文"
           data-i18n-aria-label="topicFilterLabel"
         ></div>
+        <div id="topic-more" class="topic-more" hidden>
+          <button
+            type="button"
+            id="topic-more-toggle"
+            class="topic-more-toggle"
+            aria-expanded="false"
+            aria-controls="topic-more-panel"
+          >
+            <span data-i18n="moreTopics">更多主题</span>
+            <span id="topic-more-count" class="topic-more-count"></span>
+            <svg class="topic-more-chevron" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </button>
+          <div
+            id="topic-more-panel"
+            class="topic-more-panel"
+            role="group"
+            aria-label="其余主题"
+            data-i18n-aria-label="moreTopicsPanelLabel"
+            hidden
+          ></div>
+        </div>
       </section>
 
       <section class="filter-panel" aria-labelledby="filters-title">
@@ -206,6 +229,6 @@
     <noscript>
       <p class="noscript">此归档需要 JavaScript 才能筛选和分页。This archive needs JavaScript to filter and paginate papers.</p>
     </noscript>
-    <script src="./assets/app.js?v=3" defer></script>
+    <script src="./assets/app.js?v=4" defer></script>
   </body>
 </html>

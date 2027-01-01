@@ -38,9 +38,10 @@ Then open `http://localhost:8000/`.
 
 The page in `docs/` defaults to Chinese. The `中文 / EN` control switches all interface copy, including labels, empty states, pagination, and configured topic names. The choice is stored in `localStorage`; `?lang=en` or `?lang=zh` can override it for a link.
 
-Filtering combines the selected topic card, the search query, and the inclusive publication-date range with AND. The active filters appear as removable chips above the results. Filters are also reflected in the URL:
+Topic cards support multi-select: a paper matches when it belongs to any selected topic. The topic selection, search query, and inclusive publication-date range combine with AND. The card row always shows All topics plus the four topics with the most papers; the rest live in the More topics dropdown, ordered by paper count and multi-selectable too. The active filters appear as removable chips above the results. Filters are also reflected in the URL:
 
 - `?topic=robotics`
+- `?topic=robotics&topic=slam` (multiple topics; comma-separated `?topic=robotics,slam` is accepted as well)
 - `?q=slam`
 - `?from=2026-12-01&to=2026-12-31`
 - `?page=2`

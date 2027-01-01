@@ -53,9 +53,15 @@
       dateFromLabel: "开始日期",
       dateToLabel: "结束日期",
       pageSizeLabel: "每页",
-      dateHint: (min, max) => `收录日期范围：${min} 至 ${max}`,
+      dateHint: (min, max) => `发表日期范围：${min} 至 ${max}`,
       dateHintEmpty: "暂无收录日期",
       dateError: "开始日期不能晚于结束日期。",
+      quickRangesLabel: "快捷时间范围",
+      quickRanges: "快捷时间",
+      quickToday: "今日",
+      quick3d: "三天",
+      quick7d: "七天",
+      quick30d: "一个月",
       resultsKicker: "检索结果",
       resultsTitle: "论文列表",
       resultsCount: (first, last, total) =>
@@ -140,9 +146,15 @@
       dateFromLabel: "From",
       dateToLabel: "To",
       pageSizeLabel: "Per page",
-      dateHint: (min, max) => `Available dates: ${min} – ${max}`,
+      dateHint: (min, max) => `Publication dates: ${min} – ${max}`,
       dateHintEmpty: "No paper dates available",
       dateError: "The start date must not be later than the end date.",
+      quickRangesLabel: "Quick date ranges",
+      quickRanges: "Quick range",
+      quickToday: "Today",
+      quick3d: "3 days",
+      quick7d: "7 days",
+      quick30d: "1 month",
       resultsKicker: "Results",
       resultsTitle: "Papers",
       resultsCount: (first, last, total) =>
@@ -221,6 +233,7 @@
     pageSize: document.getElementById("page-size"),
     resetFilters: document.getElementById("reset-filters"),
     dateHint: document.getElementById("date-hint"),
+    quickRanges: Array.from(document.querySelectorAll(".quick-range")),
     dateError: document.getElementById("date-error"),
     activeFilters: document.getElementById("active-filters"),
     resultsCount: document.getElementById("results-count"),
@@ -343,6 +356,7 @@
     elements.totalUnit.hidden = !paperUnit;
     elements.topicUnit.textContent = topicUnit;
     elements.topicUnit.hidden = !topicUnit;
+    updateQuickRanges();
 
     if (state.status !== "ready") {
       elements.updatedAt.textContent =
@@ -620,6 +634,71 @@
     elements.dateHint.textContent = dates.length
       ? tf("dateHint", dates[0], dates[dates.length - 1])
       : t("dateHintEmpty");
+  }
+
+  const QUICK_RANGE_DAYS = { today: 1, "3d": 3, "7d": 7, "30d": 30 };
+
+  function shiftIsoDate(value, offsetDays) {
+    const parsed = new Date(`${value}T00:00:00Z`);
+    parsed.setUTCDate(parsed.getUTCDate() + offsetDays);
+    return parsed.toISOString().slice(0, 10);
+  }
+
+  function localTodayIso() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+    return `${now.getFullYear()}-${month}-${day}`;
+  }
+
+  function latestPaperDate() {
+    let latest = "";
+    for (const paper of state.papers) {
+      const value = String(paper.published || "");
+      if (isValidIsoDate(value) && value > latest) latest = value;
+    }
+    return latest;
+  }
+
+  function quickRangeAnchor() {
+    const today = localTodayIso();
+    const latest = latestPaperDate();
+    return latest && latest <= today ? latest : today;
+  }
+
+  function quickRange(key) {
+    const days = QUICK_RANGE_DAYS[key];
+    if (!days) return null;
+    const anchor = quickRangeAnchor();
+    return { from: shiftIsoDate(anchor, -(days - 1)), to: anchor };
+  }
+
+  function activeQuickRange() {
+    for (const key of Object.keys(QUICK_RANGE_DAYS)) {
+      const range = quickRange(key);
+      if (range && state.dateFrom === range.from && state.dateTo === range.to) {
+        return key;
+      }
+    }
+    return "";
+  }
+
+  function updateQuickRanges() {
+    const active = activeQuickRange();
+    const disabled = state.status !== "ready" || !state.papers.length;
+    for (const button of elements.quickRanges) {
+      const key = button.dataset.range;
+      const range = quickRange(key);
+      const isActive = active === key;
+      button.disabled = disabled;
+      button.setAttribute("aria-pressed", String(isActive));
+      button.classList.toggle("is-active", isActive);
+      button.title = range
+        ? range.from === range.to
+          ? range.from
+          : `${range.from} – ${range.to}`
+        : "";
+    }
   }
 
   function matches(paper) {
@@ -925,6 +1004,7 @@
     if (options.resetPage) state.page = 1;
     state.filtered = computeFiltered();
     updateDateValidation();
+    updateQuickRanges();
     renderActiveFilters();
     render();
     syncUrl();
@@ -1052,6 +1132,25 @@
   elements.dateTo.addEventListener("change", () => {
     state.dateTo = elements.dateTo.value;
     applyFilters();
+  });
+
+  elements.quickRanges.forEach((button) => {
+    button.addEventListener("click", () => {
+      if (state.status !== "ready") return;
+      const key = button.dataset.range;
+      if (activeQuickRange() === key) {
+        state.dateFrom = "";
+        state.dateTo = "";
+      } else {
+        const range = quickRange(key);
+        if (!range) return;
+        state.dateFrom = range.from;
+        state.dateTo = range.to;
+      }
+      elements.dateFrom.value = state.dateFrom;
+      elements.dateTo.value = state.dateTo;
+      applyFilters();
+    });
   });
 
   elements.pageSize.addEventListener("change", () => {

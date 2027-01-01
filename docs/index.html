@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#0d131b" media="(prefers-color-scheme: dark)">
     <title>ArXiv Daily · 论文归档</title>
     <link rel="icon" href="./favicon.svg?v=2" type="image/svg+xml">
-    <link rel="stylesheet" href="./assets/style.css?v=4">
+    <link rel="stylesheet" href="./assets/style.css?v=5">
   </head>
   <body>
     <a class="skip-link" href="#main" data-i18n="skipToContent">跳到主要内容</a>
@@ -164,7 +164,21 @@
             </select>
           </div>
         </div>
-        <p id="date-hint" class="field-hint"></p>
+        <div class="filter-meta">
+          <div
+            class="quick-ranges"
+            role="group"
+            aria-label="快捷时间范围"
+            data-i18n-aria-label="quickRangesLabel"
+          >
+            <span class="quick-ranges-label" data-i18n="quickRanges">快捷时间</span>
+            <button type="button" class="quick-range" data-range="today" aria-pressed="false" data-i18n="quickToday" disabled>今日</button>
+            <button type="button" class="quick-range" data-range="3d" aria-pressed="false" data-i18n="quick3d" disabled>三天</button>
+            <button type="button" class="quick-range" data-range="7d" aria-pressed="false" data-i18n="quick7d" disabled>七天</button>
+            <button type="button" class="quick-range" data-range="30d" aria-pressed="false" data-i18n="quick30d" disabled>一个月</button>
+          </div>
+          <p id="date-hint" class="field-hint"></p>
+        </div>
         <p id="date-error" class="field-error" role="alert" hidden></p>
       </section>
 
@@ -229,6 +243,6 @@
     <noscript>
       <p class="noscript">此归档需要 JavaScript 才能筛选和分页。This archive needs JavaScript to filter and paginate papers.</p>
     </noscript>
-    <script src="./assets/app.js?v=4" defer></script>
+    <script src="./assets/app.js?v=5" defer></script>
   </body>
 </html>

@@ -825,6 +825,69 @@ button {
   font-size: 0.72rem;
 }
 
+.filter-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-top: 9px;
+}
+
+.filter-meta .field-hint {
+  margin: 0;
+}
+
+.quick-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.quick-ranges-label {
+  margin-right: 2px;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.quick-range {
+  min-height: 28px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-soft);
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 650;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.quick-range:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
+}
+
+.quick-range:focus-visible {
+  outline-offset: 2px;
+}
+
+.quick-range[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.quick-range:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 .field-error {
   margin: 8px 0 0;
   color: var(--danger);
@@ -1460,6 +1523,11 @@ button {
   .field input,
   .field select {
     height: 42px;
+  }
+
+  .quick-range {
+    min-height: 32px;
+    padding: 4px 12px;
   }
 
   .filter-heading,

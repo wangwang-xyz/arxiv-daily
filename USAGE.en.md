@@ -47,6 +47,8 @@ Topic cards support multi-select: a paper matches when it belongs to any selecte
 - `?page=2`
 - `?lang=en`
 
+The filter panel also provides Today / 3 days / 7 days / 1 month quick-range buttons, covering the latest 1 / 3 / 7 / 30 calendar days up to the most recent paper date that is not later than today (inclusive). When no papers have been published today yet, Today selects the latest available day. Clicking the active quick range again clears the date range; the quick ranges and the manual From/To inputs stay in sync.
+
 The page uses only local files, has no external scripts, supports a dark color scheme, and renders numbers of pages after the 20/50/100 per-page selector.
 
 ## Managing topics

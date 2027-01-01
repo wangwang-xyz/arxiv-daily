@@ -17,6 +17,7 @@ README_I18N = {
         "language_switch": "**简体中文** | [English](README.en.md)",
         "data_updated": "**数据更新：** {updated_at}",
         "archive": "**归档：** [浏览全部 {count} 篇论文]({url})",
+        "setup_link": "**Fork 部署：** [Fork 与部署配置指南](SETUP.md)",
         "showing": "每个启用主题最多显示最新 {limit} 篇。下表由程序自动生成，编辑 `topics.yaml` 可调整主题范围。",
         "no_active": "没有启用主题。请在 `topics.yaml` 中将某个主题的 `enabled` 设为 `true`。",
         "topic_count": "_{count} 篇论文_ · [查看全部]({url})",
@@ -28,6 +29,8 @@ README_I18N = {
         "not_collected": "尚未收录",
         "usage": "使用说明",
         "usage_file": "USAGE.md",
+        "setup": "配置指南",
+        "setup_file": "SETUP.md",
         "topics": "主题配置",
         "source": "源码",
         "credits": "受 [cv-arxiv-daily](https://github.com/Vincentqyw/cv-arxiv-daily) 启发的全新实现，Apache-2.0 许可。",
@@ -36,6 +39,7 @@ README_I18N = {
         "language_switch": "[简体中文](README.md) | **English**",
         "data_updated": "**Data updated:** {updated_at}",
         "archive": "**Archive:** [Browse all {count} papers]({url})",
+        "setup_link": "**Fork deployment:** [Fork and deployment setup guide](SETUP.en.md)",
         "showing": "Showing up to {limit} newest papers per enabled topic. The tables below are generated; edit `topics.yaml` to change coverage.",
         "no_active": "No active topics. Set `enabled: true` on a topic in `topics.yaml`.",
         "topic_count": "_{count} papers_ · [View all]({url})",
@@ -47,6 +51,8 @@ README_I18N = {
         "not_collected": "Not yet collected",
         "usage": "Usage",
         "usage_file": "USAGE.en.md",
+        "setup": "Setup guide",
+        "setup_file": "SETUP.en.md",
         "topics": "Topics",
         "source": "Source",
         "credits": "Clean rewrite inspired by [cv-arxiv-daily](https://github.com/Vincentqyw/cv-arxiv-daily), Apache-2.0.",
@@ -144,6 +150,8 @@ def render_readme(
             count=len(papers), url=_site_url(settings, language)
         ),
         "",
+        i18n["setup_link"],
+        "",
         i18n["showing"].format(limit=settings.readme_limit),
         "",
     ]
@@ -180,6 +188,7 @@ def render_readme(
         [
             "---",
             f"[{i18n['usage']}]({i18n['usage_file']}) · "
+            f"[{i18n['setup']}]({i18n['setup_file']}) · "
             f"[{i18n['topics']}]({settings.repository_url}/blob/main/topics.yaml) · "
             f"[{i18n['source']}]({settings.repository_url})",
             "",

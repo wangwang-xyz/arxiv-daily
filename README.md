@@ -8,6 +8,8 @@
 
 **归档：** [浏览全部 469 篇论文](https://wangwang-xyz.github.io/arxiv-daily/)
 
+**Fork 部署：** [Fork 与部署配置指南](SETUP.md)
+
 每个启用主题最多显示最新 10 篇。下表由程序自动生成，编辑 `topics.yaml` 可调整主题范围。
 
 ## SLAM
@@ -119,6 +121,6 @@ _217 篇论文_ · [查看全部](https://wangwang-xyz.github.io/arxiv-daily/?to
 | 2026-12-31 | [Continuum Robot Dynamics: Unifying Structures, Coriolis Factorizations, and Efficient Algorithms](https://arxiv.org/abs/2612.50983) | Caleb Rucker, Samuel Tobin, Carter Hatch 等 | — |
 
 ---
-[使用说明](USAGE.md) · [主题配置](https://github.com/wangwang-xyz/arxiv-daily/blob/main/topics.yaml) · [源码](https://github.com/wangwang-xyz/arxiv-daily)
+[使用说明](USAGE.md) · [配置指南](SETUP.md) · [主题配置](https://github.com/wangwang-xyz/arxiv-daily/blob/main/topics.yaml) · [源码](https://github.com/wangwang-xyz/arxiv-daily)
 
 受 [cv-arxiv-daily](https://github.com/Vincentqyw/cv-arxiv-daily) 启发的全新实现，Apache-2.0 许可。

@@ -8,6 +8,8 @@ Automatically collect and showcase arXiv papers by topic.
 
 **Archive:** [Browse all 469 papers](https://wangwang-xyz.github.io/arxiv-daily/?lang=en)
 
+**Fork deployment:** [Fork and deployment setup guide](SETUP.en.md)
+
 Showing up to 10 newest papers per enabled topic. The tables below are generated; edit `topics.yaml` to change coverage.
 
 ## SLAM
@@ -119,6 +121,6 @@ _217 papers_ · [View all](https://wangwang-xyz.github.io/arxiv-daily/?topic=rob
 | 2026-12-31 | [Continuum Robot Dynamics: Unifying Structures, Coriolis Factorizations, and Efficient Algorithms](https://arxiv.org/abs/2612.50983) | Caleb Rucker, Samuel Tobin, Carter Hatch et al. | — |
 
 ---
-[Usage](USAGE.en.md) · [Topics](https://github.com/wangwang-xyz/arxiv-daily/blob/main/topics.yaml) · [Source](https://github.com/wangwang-xyz/arxiv-daily)
+[Usage](USAGE.en.md) · [Setup guide](SETUP.en.md) · [Topics](https://github.com/wangwang-xyz/arxiv-daily/blob/main/topics.yaml) · [Source](https://github.com/wangwang-xyz/arxiv-daily)
 
 Clean rewrite inspired by [cv-arxiv-daily](https://github.com/Vincentqyw/cv-arxiv-daily), Apache-2.0.

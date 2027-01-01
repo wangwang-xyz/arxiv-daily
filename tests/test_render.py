@@ -90,7 +90,20 @@ def test_english_readme_links_to_english_docs(tmp_path: Path) -> None:
     assert "[Code](https://github.com/acme/project)" in readme
     assert "[View all](https://example.test/arxiv-daily/?topic=slam&lang=en)" in readme
     assert "[Usage](USAGE.en.md)" in readme
+    assert "[Setup guide](SETUP.en.md)" in readme
+    assert "[Fork and deployment setup guide](SETUP.en.md)" in readme
     assert "[使用说明](USAGE.md)" not in readme
+
+
+def test_chinese_readme_links_to_setup_guide(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path)
+    topics = [Topic(id="slam", name="SLAM", any=["SLAM"])]
+    store = make_store([], topics, None)
+    readme = render_readme(settings, topics, store)
+
+    assert "[配置指南](SETUP.md)" in readme
+    assert "[Fork 与部署配置指南](SETUP.md)" in readme
+    assert "[Setup guide](SETUP.en.md)" not in readme
 
 
 def test_chinese_readme_uses_configured_topic_name(tmp_path: Path) -> None:

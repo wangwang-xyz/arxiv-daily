@@ -121,7 +121,7 @@ python -m arxiv_daily topics enable humanoid
 - `fetch.*`：首次窗口、日常窗口、扫描上限、请求间隔和重试次数。
 - `paths.*`：`topics.yaml`、标准数据文件和 README 的位置。
 
-如果修改仓库名称，请同步更新 `site.url`、`site.repository` 以及 `docs/index.html` 中的页脚链接。
+如果修改仓库名称或把项目 fork 到自己的账号，请同步更新 `site.url`、`site.repository`、`docs/index.html` 与 `docs/assets/app.js` 中的仓库链接，完整步骤见 [Fork 与部署配置指南](SETUP.md)。
 
 ## GitHub Actions 与 Pages
 

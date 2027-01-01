@@ -121,7 +121,7 @@ The CLI rewrites `topics.yaml` in a canonical layout. If you add YAML comments, 
 - `fetch.*`: initial window, daily window, scan caps, request delay, and retry count.
 - `paths.*`: locations of `topics.yaml`, the canonical data file, and the README.
 
-If the repository is renamed, update `site.url`, `site.repository`, and the footer links in `docs/index.html`.
+If you rename the repository or fork the project into your own account, update `site.url`, `site.repository`, and the repository links in `docs/index.html` and `docs/assets/app.js`. See the [Fork and deployment setup guide](SETUP.en.md) for the full steps.
 
 ## GitHub Actions and Pages
 

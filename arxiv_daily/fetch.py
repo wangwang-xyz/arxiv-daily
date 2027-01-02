@@ -47,7 +47,9 @@ def extract_code_url(*texts: str | None) -> str | None:
 
 def make_client(settings: Settings) -> arxiv.Client:
     return arxiv.Client(
-        page_size=100,
+        # arXiv can return HTTP 500 for valid multi-clause queries when a
+        # single page asks for 100 results; 50 is accepted by the API.
+        page_size=50,
         delay_seconds=settings.delay_seconds,
         num_retries=settings.retries,
     )

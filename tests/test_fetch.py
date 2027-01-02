@@ -3,10 +3,13 @@ from datetime import date, datetime, timezone
 from arxiv_daily.fetch import (
     extract_code_url,
     fetch_topic,
+    make_client,
     paper_from_result,
     strip_version,
 )
 from arxiv_daily.topics import Topic
+
+from tests.helpers import make_settings
 
 
 class FakeResult:
@@ -45,6 +48,11 @@ def test_strip_version_and_extract_code_url() -> None:
     )
     assert extract_code_url("No repository here", None) is None
     assert extract_code_url("https://gitlab.com/acme/project") is None
+
+
+def test_client_uses_arxiv_safe_page_size(tmp_path) -> None:
+    client = make_client(make_settings(tmp_path))
+    assert client.page_size == 50
 
 
 def test_paper_from_result_normalizes_fields() -> None:
